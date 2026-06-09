@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -25,6 +25,16 @@ export default function Navbar() {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+
+  // Prefetch the home route on first hover/focus of the wordmark. The wordmark
+  // is always in the viewport (so Next prefetches it by default too); this ref
+  // guard simply avoids re-firing the prefetch on every hover/focus event.
+  const homePrefetched = useRef(false);
+  const prefetchHome = () => {
+    if (homePrefetched.current) return;
+    homePrefetched.current = true;
+    router.prefetch("/");
+  };
 
   // When you're on a sub-page (e.g. /services/client-work) and click a
   // top-level nav item (Work → /services), Link's default optimisation can
@@ -85,8 +95,8 @@ export default function Navbar() {
         <Link
           href="/"
           className="group"
-          onMouseEnter={() => router.prefetch("/")}
-          onFocus={() => router.prefetch("/")}
+          onMouseEnter={prefetchHome}
+          onFocus={prefetchHome}
         >
           <span className="text-white font-medium text-sm tracking-[0.25em]">
             ln

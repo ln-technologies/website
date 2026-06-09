@@ -23,7 +23,7 @@ const cols = [
 export default function Footer({
   showWordmark = false,
 }: {
-  /** Render the oversized LARPN watermark below the footer. Used only on home. */
+  /** Render the oversized ln watermark below the footer. Used only on home. */
   showWordmark?: boolean;
 } = {}) {
   return (
