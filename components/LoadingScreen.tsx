@@ -36,7 +36,7 @@ export default function LoadingScreen() {
     >
       <LogoLoader />
       <div className="flex flex-col items-center gap-2">
-        <p className="text-white/40 text-[10px] tracking-[0.4em] uppercase font-light">
+        <p className="text-white/40 text-[10px] tracking-[0.25em] font-light">
           <span className="text-white">ln</span>
           <span className="text-ember">.</span>
         </p>
