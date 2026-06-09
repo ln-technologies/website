@@ -41,10 +41,10 @@ export default function CTA() {
         <p className="mt-10 text-white/30 text-xs font-light tracking-widest uppercase">
           or write —{" "}
           <a
-            href="mailto:o.18hamdan@outlook.com"
+            href="mailto:info@larpn.dev"
             className="hover:text-ember transition-colors normal-case tracking-normal"
           >
-            o.18hamdan@outlook.com
+            info@larpn.dev
           </a>
         </p>
       </div>

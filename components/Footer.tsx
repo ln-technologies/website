@@ -15,7 +15,7 @@ const cols = [
     label: "Connect",
     items: [
       { label: "Contact", href: "/contact" },
-      { label: "Email", href: "mailto:o.18hamdan@outlook.com" },
+      { label: "Email", href: "mailto:info@larpn.dev" },
       { label: "+1 (571) 498-7499", href: "tel:+15714987499" },
     ],
   },

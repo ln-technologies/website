@@ -31,10 +31,10 @@ export default function ContactPage() {
             {/* Two CTAs: direct email + open form */}
             <div className="flex flex-col sm:flex-row gap-3 items-center justify-center">
               <a
-                href="mailto:o.18hamdan@outlook.com"
+                href="mailto:info@larpn.dev"
                 className="group inline-flex items-center gap-2 px-6 py-3 border border-white/15 text-white rounded-full text-sm font-light hover:border-ember hover:text-ember transition-colors"
               >
-                o.18hamdan@outlook.com
+                info@larpn.dev
                 <ArrowUpRight
                   size={14}
                   className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"

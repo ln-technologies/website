@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
-const CONTACT_DESTINATION = "o.18hamdan@outlook.com";
+const CONTACT_DESTINATION = "info@larpn.dev";
 
 type ContactBody = {
   name?: unknown;
@@ -76,8 +76,8 @@ export async function POST(req: Request) {
   // up as labelled fields in the emailed summary.
   const payload = {
     access_key: accessKey,
-    from_name: "LARPN Contact",
-    subject: `LARPN inquiry from ${name}`,
+    from_name: "LN Technologies Contact",
+    subject: `LN Technologies inquiry from ${name}`,
     replyto: email,
     name,
     email,

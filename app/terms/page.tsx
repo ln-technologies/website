@@ -241,10 +241,10 @@ export default function TermsPage() {
                 <li>
                   <strong className="text-white/80">Email:</strong>{" "}
                   <a
-                    href="mailto:o.18hamdan@outlook.com"
+                    href="mailto:info@larpn.dev"
                     className="text-ember hover:underline underline-offset-4"
                   >
-                    o.18hamdan@outlook.com
+                    info@larpn.dev
                   </a>
                 </li>
               </ul>

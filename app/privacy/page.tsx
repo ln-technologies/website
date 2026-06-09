@@ -167,10 +167,10 @@ export default function PrivacyPage() {
                 minor has submitted information through the contact form or
                 FAQ feature, please email us at{" "}
                 <a
-                  href="mailto:o.18hamdan@outlook.com"
+                  href="mailto:info@larpn.dev"
                   className="text-ember hover:underline underline-offset-4"
                 >
-                  o.18hamdan@outlook.com
+                  info@larpn.dev
                 </a>{" "}
                 and we will permanently delete it from our database.
               </p>
@@ -196,10 +196,10 @@ export default function PrivacyPage() {
               <p className="mt-3">
                 To exercise any of these rights, email{" "}
                 <a
-                  href="mailto:o.18hamdan@outlook.com"
+                  href="mailto:info@larpn.dev"
                   className="text-ember hover:underline underline-offset-4"
                 >
-                  o.18hamdan@outlook.com
+                  info@larpn.dev
                 </a>{" "}
                 from the email address you used at submission. We verify the
                 request by reply and act within 30 days (45 days for VCDPA
@@ -288,10 +288,10 @@ export default function PrivacyPage() {
                 <li>
                   <strong className="text-white/80">Email:</strong>{" "}
                   <a
-                    href="mailto:o.18hamdan@outlook.com"
+                    href="mailto:info@larpn.dev"
                     className="text-ember hover:underline underline-offset-4"
                   >
-                    o.18hamdan@outlook.com
+                    info@larpn.dev
                   </a>
                 </li>
               </ul>
