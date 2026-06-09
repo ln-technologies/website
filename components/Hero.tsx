@@ -19,6 +19,11 @@ export default function Hero() {
   const isDesktop = useIsDesktop();
 
   return (
+    // NOTE: `md:bg-transparent` (>=768px) must stay in lockstep with the
+    // `(min-width: 768px)` query in useIsDesktop(). On desktop the section is
+    // transparent so the layout's persistent Spline shows through; below md it
+    // stays opaque `bg-ink` and Hero mounts its own scene. Changing one
+    // threshold without the other would leave a black hero with no background.
     <section className="relative w-full h-dvh min-h-[640px] sm:min-h-[760px] overflow-hidden bg-ink md:bg-transparent">
       {isDesktop === false && (
         <div className="absolute inset-0">
