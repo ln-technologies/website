@@ -82,11 +82,16 @@ export default function Navbar() {
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-10 h-16 flex items-center justify-between">
         {/* Wordmark */}
-        <Link href="/" className="group">
-          <span className="text-white font-medium text-sm tracking-[0.35em]">
-            LARPN
+        <Link
+          href="/"
+          className="group"
+          onMouseEnter={() => router.prefetch("/")}
+          onFocus={() => router.prefetch("/")}
+        >
+          <span className="text-white font-medium text-sm tracking-[0.25em]">
+            ln
           </span>
-          <span className="ml-1 text-ember">.</span>
+          <span className="ml-0.5 text-ember">.</span>
         </Link>
 
         {/* Desktop nav */}

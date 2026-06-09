@@ -11,11 +11,11 @@ export default function LoadingScreen() {
   useEffect(() => {
     document.body.style.overflow = "hidden";
 
-    const fadeT = setTimeout(() => setFadingOut(true), 1400);
+    const fadeT = setTimeout(() => setFadingOut(true), 800);
     const removeT = setTimeout(() => {
       setMounted(false);
       document.body.style.overflow = "";
-    }, 2100);
+    }, 1500);
 
     return () => {
       clearTimeout(fadeT);
@@ -35,10 +35,15 @@ export default function LoadingScreen() {
       aria-hidden={fadingOut}
     >
       <LogoLoader />
-      <p className="text-white/40 text-[10px] tracking-[0.4em] uppercase font-light">
-        <span className="text-white">LARPN</span>
-        <span className="text-ember">.</span>
-      </p>
+      <div className="flex flex-col items-center gap-2">
+        <p className="text-white/40 text-[10px] tracking-[0.4em] uppercase font-light">
+          <span className="text-white">ln</span>
+          <span className="text-ember">.</span>
+        </p>
+        <p className="text-white/30 text-[10px] tracking-[0.3em] font-light">
+          ln(1) = 0
+        </p>
+      </div>
     </div>
   );
 }
@@ -77,7 +82,7 @@ export function LogoLoader({
       <div className="relative w-full h-full rounded-2xl overflow-hidden border border-white/15 shadow-[0_8px_30px_rgba(0,0,0,0.7)]">
         <Image
           src="/larpn.jpg"
-          alt="LARPN"
+          alt="LN Technologies"
           fill
           sizes={`${size}px`}
           priority

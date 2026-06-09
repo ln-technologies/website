@@ -42,14 +42,14 @@ export default function Footer({
           {/* wordmark + tagline + socials */}
           <div className="sm:col-span-6">
             <Link href="/" className="inline-block mb-6">
-              <span className="text-white font-medium text-sm tracking-[0.35em]">
-                LARPN
+              <span className="text-white font-medium text-sm tracking-[0.25em]">
+                ln
               </span>
-              <span className="ml-1 text-ember">.</span>
+              <span className="ml-0.5 text-ember">.</span>
             </Link>
             <p className="text-white/40 text-sm font-light leading-relaxed max-w-sm mb-7">
-              Engineering the future, line by line. Custom software, web apps,
-              and refined interfaces for ambitious teams.
+              We turn products into sums. Custom software, web apps, and refined
+              interfaces for ambitious teams.
             </p>
 
             <SocialsStrip />
@@ -81,7 +81,7 @@ export default function Footer({
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-10">
           <div className="flex items-center gap-5 flex-wrap">
             <p className="text-white/30 text-xs font-light tracking-wider">
-              © 2026 LARPN — All rights reserved.
+              © 2026 LN Technologies — All rights reserved.
             </p>
             <span className="hidden sm:inline text-white/15">·</span>
             <Link
@@ -108,7 +108,7 @@ export default function Footer({
       {showWordmark && (
         <div className="overflow-hidden mt-12 pointer-events-none select-none">
           <p className="text-white/[0.04] text-[20vw] font-light leading-none text-center tracking-tighter">
-            LARPN
+            ln
           </p>
         </div>
       )}
