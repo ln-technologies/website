@@ -1,114 +1,37 @@
 "use client";
 
-import { Component, ReactNode, useState } from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-
-// ─── Error boundary ────────────────────────────────────────────────────────
-
-interface EBProps {
-  children: ReactNode;
-  fallback: ReactNode;
-}
-class SplineErrorBoundary extends Component<EBProps, { hasError: boolean }> {
-  state = { hasError: false };
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-  render() {
-    return this.state.hasError ? this.props.fallback : this.props.children;
-  }
-}
-
-// ─── Fallback (matches the orange ember palette) ───────────────────────────
-
-function EmberFallback() {
-  return (
-    <div className="absolute inset-0 flex items-center justify-center">
-      <div className="relative w-80 h-80">
-        <div
-          className="absolute inset-0 rounded-full bg-ember/30 blur-[80px]"
-          style={{ animation: "pulse 4s ease-in-out infinite" }}
-        />
-        <div
-          className="absolute inset-12 rounded-full bg-ember/40 blur-[60px]"
-          style={{ animation: "pulse 3s ease-in-out infinite" }}
-        />
-        <div className="absolute inset-24 rounded-full bg-ember-soft blur-[20px] opacity-80" />
-      </div>
-    </div>
-  );
-}
-
-// Spline ships ~600 KB of WebGL/runtime code that is purely decorative here.
-// Lazy-load it client-side so the LCP text + CTA paint without waiting for it.
-const Spline = dynamic(() => import("@splinetool/react-spline"), {
-  ssr: false,
-  loading: () => <EmberFallback />,
-});
-
-const SCENE_URL =
-  "https://prod.spline.design/aA0kuGTPZATnwaaI/scene.splinecode";
-
-// ─── Spline canvas — no parent transforms, stays crisp ─────────────────────
-
-// Aggressively strip Spline's injected watermark from the DOM. The CSS rule
-// alone misses it because the runtime mounts the badge with hashed class names
-// after onLoad fires.
-function nukeWatermarks() {
-  if (typeof document === "undefined") return;
-  const selectors = [
-    'a[href*="spline.design"]',
-    'a[href*="spline.app"]',
-    'a[href*="splinedesign"]',
-    '[class*="watermark" i]',
-    '[class*="spline-logo" i]',
-    '[id*="spline-watermark" i]',
-  ];
-  document.querySelectorAll(selectors.join(",")).forEach((el) => el.remove());
-}
-
-function SplineCanvas() {
-  const [ready, setReady] = useState(false);
-
-  const handleLoad = () => {
-    setReady(true);
-    // One immediate pass + one delayed catch — CSS rules in globals.css cover
-    // anything mounted later. We used to fire five timeouts which was overkill.
-    nukeWatermarks();
-    setTimeout(nukeWatermarks, 800);
-  };
-
-  return (
-    <div className="absolute inset-0">
-      {!ready && <EmberFallback />}
-      <Spline
-        scene={SCENE_URL}
-        onLoad={handleLoad}
-        style={{
-          width: "100%",
-          height: "100%",
-          // canvas is purely decorative — let wheel/touch events scroll the page
-          pointerEvents: "none",
-        }}
-      />
-    </div>
-  );
-}
+import { useIsDesktop } from "@/lib/useIsDesktop";
+import { SplineScene, SplineErrorBoundary, EmberFallback } from "./SplineScene";
 
 // ─── Hero ──────────────────────────────────────────────────────────────────
-
+//
+// Background ownership depends on viewport:
+//   - desktop (isDesktop === true): the persistent layer in the root layout
+//     provides the Spline scene. We render NO canvas here (avoids a second
+//     WebGL context) and keep the section transparent so the fixed background
+//     shows through.
+//   - mobile (false): render the scene per-page here, as before.
+//   - unknown (null, pre-mount): a neutral ember fallback.
 export default function Hero() {
+  const isDesktop = useIsDesktop();
+
   return (
-    <section className="relative w-full h-dvh min-h-[640px] sm:min-h-[760px] overflow-hidden bg-ink">
-      {/* Full-bleed Spline scene */}
-      <div className="absolute inset-0">
-        <SplineErrorBoundary fallback={<EmberFallback />}>
-          <SplineCanvas />
-        </SplineErrorBoundary>
-      </div>
+    <section className="relative w-full h-dvh min-h-[640px] sm:min-h-[760px] overflow-hidden bg-ink md:bg-transparent">
+      {isDesktop === false && (
+        <div className="absolute inset-0">
+          <SplineErrorBoundary fallback={<EmberFallback />}>
+            <SplineScene />
+          </SplineErrorBoundary>
+        </div>
+      )}
+      {isDesktop === null && (
+        <div className="absolute inset-0">
+          <EmberFallback />
+        </div>
+      )}
 
       {/* Vignette + bottom fade for legibility */}
       <div
@@ -129,7 +52,7 @@ export default function Hero() {
             className="max-w-xl pointer-events-auto"
           >
             <p className="text-ember text-[11px] font-medium tracking-[0.3em] uppercase mb-5">
-              LARPN — Est. 2026
+              ln — defined for x &gt; 0
             </p>
 
             <h1 className="text-white text-4xl sm:text-5xl lg:text-6xl font-light leading-[1.05] tracking-tight mb-6">
@@ -178,8 +101,7 @@ export default function Hero() {
       </motion.div>
 
       {/* Safety mask: covers the bottom-right corner where Spline mounts its
-          watermark. Solid at the corner, soft fade outward so it blends with
-          the scene's vignette. */}
+          watermark on mobile. Solid at the corner, soft fade outward. */}
       <div
         className="absolute bottom-0 right-0 w-[280px] h-20 z-20 pointer-events-none"
         style={{

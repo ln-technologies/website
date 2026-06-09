@@ -5,6 +5,7 @@ import "./globals.css";
 import LoadingScreen from "@/components/LoadingScreen";
 import Navbar from "@/components/Navbar";
 import PageTransition from "@/components/PageTransition";
+import PersistentSplineBackground from "@/components/PersistentSplineBackground";
 
 const geist = Geist({
   variable: "--font-geist-sans",
@@ -37,11 +38,17 @@ export default function RootLayout({
     <html lang="en" className={`${geist.variable} dark`}>
       <body className="min-h-dvh bg-ink text-white grain overflow-x-hidden">
         <LoadingScreen />
+        {/* Persistent hero background (desktop only). Mounted once here so the
+            Spline scene stays warm across navigation — returning home is
+            instant. Sits at z-0 behind the z-10 content wrapper below. */}
+        <PersistentSplineBackground />
         {/* Navbar lives in the root layout so it persists across route
             changes — putting it inside <PageTransition> caused it to
             unmount/re-animate on every navigation. */}
         <Navbar />
-        <PageTransition>{children}</PageTransition>
+        <div className="relative z-10">
+          <PageTransition>{children}</PageTransition>
+        </div>
         <Analytics />
       </body>
     </html>
