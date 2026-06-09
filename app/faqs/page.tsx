@@ -173,7 +173,7 @@ export default function FaqsPage() {
                 FAQs.
               </h1>
               <p className="text-white/45 text-sm font-light leading-relaxed mt-5 max-w-sm">
-                Everything you might want to know about working with LARPN —
+                Everything you might want to know about working with LN Technologies —
                 process, pricing, the team, the stack.
               </p>
               <p className="text-white/40 text-sm font-light leading-relaxed mt-5 hidden md:block max-w-sm">

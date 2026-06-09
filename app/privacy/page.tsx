@@ -3,9 +3,9 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Privacy — LARPN",
+  title: "Privacy — LN Technologies",
   description:
-    "LARPN's privacy policy — what we collect, how it's used, and your rights under VCDPA, GDPR, CCPA/CPRA, and COPPA.",
+    "LN Technologies's privacy policy — what we collect, how it's used, and your rights under VCDPA, GDPR, CCPA/CPRA, and COPPA.",
 };
 
 const SECTIONS = [
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
           </p>
 
           <p className="text-white/55 text-[15px] font-light leading-relaxed mb-12">
-            LARPN is a small studio. We collect as little as we can get away
+            LN Technologies is a small studio. We collect as little as we can get away
             with, we never sell or trade what you share, and we follow VCDPA
             (Virginia), GDPR (EEA/UK), CCPA/CPRA (California), COPPA, and
             CalOPPA. The rest of this page is the formal version.

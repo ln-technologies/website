@@ -12,9 +12,9 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "LARPN — Engineering the Future",
+  title: "LN Technologies — Engineering the Future",
   description:
-    "LARPN crafts custom software, web apps, SaaS products, and refined interfaces for ambitious teams.",
+    "LN Technologies crafts custom software, web apps, SaaS products, and refined interfaces for ambitious teams.",
   icons: {
     icon: "/larpn.jpg",
     shortcut: "/larpn.jpg",

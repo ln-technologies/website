@@ -3,9 +3,9 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Terms — LARPN",
+  title: "Terms — LN Technologies",
   description:
-    "Terms of service for LARPN — the agreement between the studio and visitors who submit FAQs or use the contact form.",
+    "Terms of service for LN Technologies — the agreement between the studio and visitors who submit FAQs or use the contact form.",
 };
 
 const SECTIONS = [
@@ -37,7 +37,7 @@ export default function TermsPage() {
           </p>
 
           <p className="text-white/55 text-[15px] font-light leading-relaxed mb-12">
-            This is the agreement between you and LARPN (&ldquo;we,&rdquo;
+            This is the agreement between you and LN Technologies (&ldquo;we,&rdquo;
             &ldquo;us&rdquo;) when you use this site. By submitting the
             contact form or an FAQ, you agree to everything below. If you
             don&apos;t, please don&apos;t submit anything.
@@ -82,12 +82,12 @@ export default function TermsPage() {
                 2. User-generated content (FAQ submissions)
               </h2>
               <p>
-                By submitting a question to the FAQ feature, you grant LARPN
+                By submitting a question to the FAQ feature, you grant LN Technologies
                 a perpetual, irrevocable, worldwide, royalty-free,
                 non-exclusive license to publish, edit, paraphrase,
                 translate, respond to, and display that question publicly
                 on the website. You retain ownership of the original
-                wording; LARPN owns any answers, edits, and editorial
+                wording; LN Technologies owns any answers, edits, and editorial
                 framing we create around it. Do not submit content you
                 don&apos;t have the right to share.
               </p>
@@ -134,7 +134,7 @@ export default function TermsPage() {
               <p className="mb-3">
                 The site, its content, and any answered FAQ entries are
                 provided &ldquo;as is&rdquo; without warranty of any kind.
-                LARPN is not liable for:
+                LN Technologies is not liable for:
               </p>
               <ul className="list-disc pl-5 space-y-1.5">
                 <li>
@@ -152,7 +152,7 @@ export default function TermsPage() {
                 </li>
               </ul>
               <p className="mt-3">
-                To the maximum extent permitted by law, LARPN&apos;s total
+                To the maximum extent permitted by law, LN Technologies&apos;s total
                 aggregate liability for any claim related to this site is
                 capped at the lesser of (a) $100, or (b) any fees you paid
                 us in the twelve months preceding the claim.
@@ -166,7 +166,7 @@ export default function TermsPage() {
               <p>
                 All website design, code, written copy, visual assets,
                 logos, and answered FAQ content are the exclusive property
-                of LARPN (or its licensors). Use, copying, modification, or
+                of LN Technologies (or its licensors). Use, copying, modification, or
                 redistribution of any of this material without prior
                 written permission is prohibited.
               </p>
@@ -177,7 +177,7 @@ export default function TermsPage() {
                 6. Indemnification
               </h2>
               <p>
-                You agree to indemnify, defend, and hold harmless LARPN and
+                You agree to indemnify, defend, and hold harmless LN Technologies and
                 its operators from any claim, loss, or expense (including
                 reasonable attorneys&apos; fees) arising from your
                 submissions, your violation of these terms, or your

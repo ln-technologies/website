@@ -238,7 +238,7 @@ export default function ContactForm() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15, duration: 0.5 }}
                 >
-                  Hi LARPN, I&apos;m{" "}
+                  Hi LN Technologies, I&apos;m{" "}
                   <InlineInput
                     value={name}
                     onChange={setName}
