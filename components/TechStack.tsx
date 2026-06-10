@@ -115,7 +115,7 @@ export default function TechStack({
   showHeader?: boolean;
   compact?: boolean;
 }) {
-  const items = makeItems(compact ? 3 : 5);
+  const items = makeItems(compact ? 2 : 5);
 
   return (
     <section className="bg-ink border-t border-white/5">
@@ -148,7 +148,7 @@ export default function TechStack({
       <LogoTimeline
         items={items}
         title={compact ? undefined : title}
-        height={compact ? "h-[260px] sm:h-[380px]" : "h-[420px] sm:h-[640px]"}
+        height={compact ? "h-[180px] sm:h-[260px]" : "h-[420px] sm:h-[640px]"}
       />
     </section>
   );
