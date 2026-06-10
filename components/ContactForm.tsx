@@ -306,7 +306,7 @@ export default function ContactForm() {
                         // pasted multi-MB payloads.
                         maxLength={2000}
                         placeholder="Tell us about your project, timeline, what success looks like — anything we should know."
-                        className="w-full bg-black/40 border border-white/10 rounded-xl p-4 text-white text-sm font-light leading-relaxed placeholder:text-white/30 focus:border-ember focus:outline-none transition-colors resize-none"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl p-4 text-white text-base sm:text-sm font-light leading-relaxed placeholder:text-white/30 focus:border-ember focus:outline-none transition-colors resize-none"
                       />
                     </motion.div>
                   )}
