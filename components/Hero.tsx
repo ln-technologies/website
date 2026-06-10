@@ -57,7 +57,7 @@ export default function Hero() {
             className="max-w-xl pointer-events-auto"
           >
             <p className="text-ember text-[11px] font-medium tracking-[0.3em] uppercase mb-5">
-              ln — defined for x &gt; 0
+              ln — we only take positive inputs
             </p>
 
             <h1 className="text-white text-4xl sm:text-5xl lg:text-6xl font-light leading-[1.05] tracking-tight mb-6">

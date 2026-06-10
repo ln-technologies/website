@@ -98,8 +98,8 @@ export default function Navbar() {
           onMouseEnter={prefetchHome}
           onFocus={prefetchHome}
         >
-          <span className="text-white font-medium text-sm tracking-[0.25em]">
-            ln
+          <span className="text-white font-medium text-sm tracking-[0.15em]">
+            LN Technologies
           </span>
           <span className="ml-0.5 text-ember">.</span>
         </Link>
