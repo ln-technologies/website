@@ -88,7 +88,7 @@ const nextConfig: NextConfig = {
     // Cache optimized images on disk for a month.
     minimumCacheTTL: 2678400,
     // Allowlist — Next 16 requires this; we only use 75 today.
-    qualities: [50, 75, 90],
+    qualities: [50, 70, 75, 90],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "plus.unsplash.com" },

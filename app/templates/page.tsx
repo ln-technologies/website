@@ -75,7 +75,7 @@ export default function TemplatesPage() {
                     alt={tpl.name}
                     fill
                     sizes="(max-width: 640px) 100vw, 50vw"
-                    priority={i < 2}
+                    priority={i === 0}
                     className="object-cover opacity-60 group-hover:opacity-80 group-hover:scale-[1.02] transition-all duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
@@ -149,7 +149,7 @@ export default function TemplatesPage() {
                         alt={`${selected.name} screenshot ${idx + 1}`}
                         fill
                         sizes="(max-width: 640px) 50vw, 600px"
-                        quality={95}
+                        quality={70}
                         className="object-cover"
                       />
                     </div>
