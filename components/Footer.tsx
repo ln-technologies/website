@@ -76,7 +76,7 @@ export default function Footer({
                   <li key={item.label}>
                     <Link
                       href={item.href}
-                      className="text-white/70 hover:text-ember text-sm font-light transition-colors"
+                      className="inline-flex items-center min-h-11 md:min-h-0 text-white/70 hover:text-ember text-sm font-light transition-colors"
                     >
                       {item.label}
                     </Link>
@@ -96,14 +96,14 @@ export default function Footer({
             <span className="hidden sm:inline text-white/15">·</span>
             <Link
               href="/privacy"
-              className="text-white/40 hover:text-ember text-xs font-light tracking-wider transition-colors"
+              className="inline-flex items-center min-h-11 md:min-h-0 text-white/40 hover:text-ember text-xs font-light tracking-wider transition-colors"
             >
               Privacy
             </Link>
             <span className="hidden sm:inline text-white/15">·</span>
             <Link
               href="/terms"
-              className="text-white/40 hover:text-ember text-xs font-light tracking-wider transition-colors"
+              className="inline-flex items-center min-h-11 md:min-h-0 text-white/40 hover:text-ember text-xs font-light tracking-wider transition-colors"
             >
               Terms
             </Link>
