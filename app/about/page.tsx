@@ -16,6 +16,7 @@ import UiUxPractice from "@/components/UiUxPracticeScene";
 import PersonalToolsPractice from "@/components/PersonalToolsPractice";
 import SoftwareEngineeringPractice from "@/components/SoftwareEngineeringPractice";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { useIsDesktop } from "@/lib/useIsDesktop";
 
 type Practice = {
   n: string;
@@ -317,10 +318,13 @@ function PracticeCard({
   practice,
   index,
   onSelect,
+  tilt,
 }: {
   practice: Practice;
   index: number;
   onSelect: () => void;
+  /** Desktop only: enable 3D tilt, mouse spotlight, and the animated motif. */
+  tilt: boolean;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
   const mx = useMotionValue(0);
@@ -358,8 +362,8 @@ function PracticeCard({
       ref={ref}
       id={practice.id}
       onClick={onSelect}
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
+      onMouseMove={tilt ? onMouseMove : undefined}
+      onMouseLeave={tilt ? onMouseLeave : undefined}
       initial={{ opacity: 0, y: 32 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
@@ -382,8 +386,8 @@ function PracticeCard({
         style={{ background: glow }}
       />
 
-      {/* per-practice animated motif */}
-      <PracticeMotif index={index} />
+      {/* per-practice animated motif — desktop only (skip animation on touch) */}
+      {tilt && <PracticeMotif index={index} />}
 
       {/* Watermark number */}
       <span
@@ -490,6 +494,7 @@ function PracticeDetail({
 function StudioPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const isDesktop = useIsDesktop();
   const pRaw = searchParams.get("p");
   const pIdx = pRaw ? parseInt(pRaw, 10) - 1 : -1;
   const selected =
@@ -545,6 +550,7 @@ function StudioPageInner() {
                       key={p.id}
                       practice={p}
                       index={i}
+                      tilt={isDesktop === true}
                       onSelect={() => openPractice(i)}
                     />
                   ))}
