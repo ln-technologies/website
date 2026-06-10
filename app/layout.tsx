@@ -19,7 +19,13 @@ export const metadata: Metadata = {
   icons: {
     icon: "/larpn.jpg",
     shortcut: "/larpn.jpg",
-    apple: "/larpn.jpg",
+    // `apple` intentionally omitted — app/apple-icon.tsx supplies the
+    // apple-touch-icon via Next's file convention.
+  },
+  appleWebApp: {
+    capable: true,
+    title: "LN Technologies",
+    statusBarStyle: "black-translucent",
   },
 };
 
