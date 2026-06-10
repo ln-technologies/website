@@ -573,7 +573,7 @@ function StudioPageInner() {
 
         {selected === null && <TechStack showHeader={false} compact />}
       </main>
-      <Footer />
+      <Footer mobileSlim />
     </>
   );
 }

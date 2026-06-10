@@ -1,5 +1,6 @@
 import Link from "next/link";
 import SocialsStrip from "./Socials";
+import { cn } from "@/lib/utils";
 
 const cols = [
   {
@@ -23,9 +24,12 @@ const cols = [
 
 export default function Footer({
   showWordmark = false,
+  mobileSlim = false,
 }: {
   /** Render the oversized ln watermark below the footer. Used only on home. */
   showWordmark?: boolean;
+  /** Below md, collapse to just the © + Privacy/Terms row. Used on /about. */
+  mobileSlim?: boolean;
 } = {}) {
   return (
     <footer
@@ -39,7 +43,12 @@ export default function Footer({
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-10">
         {/* top row */}
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-12 pb-16 border-b border-white/10">
+        <div
+          className={cn(
+            "grid-cols-1 sm:grid-cols-12 gap-12 pb-16 border-b border-white/10",
+            mobileSlim ? "hidden md:grid" : "grid"
+          )}
+        >
           {/* wordmark + tagline + socials */}
           <div className="sm:col-span-6">
             <Link href="/" className="inline-block mb-6">
@@ -99,7 +108,12 @@ export default function Footer({
               Terms
             </Link>
           </div>
-          <p className="text-white/30 text-xs font-light tracking-[0.25em] uppercase">
+          <p
+            className={cn(
+              "text-white/30 text-xs font-light tracking-[0.25em] uppercase",
+              mobileSlim && "hidden md:block"
+            )}
+          >
             Engineered in the dark.
           </p>
         </div>
