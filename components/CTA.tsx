@@ -3,18 +3,18 @@ import { ArrowUpRight } from "lucide-react";
 
 export default function CTA() {
   return (
-    <section className="relative bg-ink py-32 sm:py-44 border-t border-white/5 overflow-hidden">
+    <section className="relative bg-ink py-20 sm:py-24 border-t border-white/5 overflow-hidden">
       {/* sunset radial — echoes the Spline ember palette */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <div className="w-[900px] h-[500px] bg-ember/8 rounded-full blur-[180px]" />
+        <div className="w-[900px] h-[360px] bg-ember/8 rounded-full blur-[180px]" />
       </div>
 
       <div className="relative max-w-5xl mx-auto px-6 sm:px-10 text-center">
-        <p className="page-kicker mb-8">
+        <p className="page-kicker mb-5">
           ▸ Build with us
         </p>
 
-        <h2 className="text-white text-4xl sm:text-6xl lg:text-7xl font-light leading-[1.05] tracking-tight mb-10">
+        <h2 className="text-white text-4xl sm:text-6xl font-light leading-[1.05] tracking-tight mb-6">
           Have an idea worth
           <br />
           <span className="italic text-white/60">
@@ -22,7 +22,7 @@ export default function CTA() {
           </span>
         </h2>
 
-        <p className="text-white/50 text-sm sm:text-base font-light max-w-md mx-auto leading-relaxed mb-12">
+        <p className="text-white/50 text-sm sm:text-base font-light max-w-md mx-auto leading-relaxed mb-8">
           A 30-minute call to walk through your project. No pitch decks. No
           jargon. Just an honest read on what it would take.
         </p>
@@ -38,7 +38,7 @@ export default function CTA() {
           />
         </Link>
 
-        <p className="mt-10 text-white/60 text-xs font-light tracking-widest uppercase">
+        <p className="mt-6 text-white/60 text-xs font-light tracking-widest uppercase">
           or write —{" "}
           <a
             href="mailto:info@larpn.dev"
