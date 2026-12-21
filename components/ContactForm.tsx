@@ -6,14 +6,7 @@ import { ArrowUpRight, Check, ChevronDown, Plus, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { submitForm } from "@/lib/submit-form";
 import { sanitizeUserText } from "@/lib/sanitize";
-
-const BUDGETS = [
-  "a free demo",
-  "a low budget build",
-  "a solid budget build",
-  "a high budget build",
-  "a custom arrangement",
-];
+import { BUDGETS } from "@/lib/contact-options";
 
 const FALLBACK_MAILTO = "info@larpn.dev";
 

@@ -1,90 +1,60 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
-import { sanitizeUserText } from "@/lib/sanitize";
+import { isAllowedOrigin, MAX_BODY_BYTES, validateContact } from "@/lib/contact-validate";
+import { checkLimits, hashId } from "@/lib/rate-limit";
+import { clientIp, getCounter, rateLimitSecret } from "@/lib/rate-limit.server";
+import { emailConfigured, sendInquiry } from "@/lib/email/send.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type ContactBody = {
-  name?: unknown;
-  email?: unknown;
-  budget?: unknown;
-  note?: unknown;
-  honeypot?: unknown;
-};
-
-function isValidEmail(value: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+// Client-facing errors stay generic (failed / busy / rate_limited); the
+// server log carries the real reason.
+function reply(body: object, status = 200, headers: Record<string, string> = {}) {
+  return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
 }
 
 export async function POST(req: Request) {
-  let body: ContactBody;
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) {
+    return reply({ error: "too_large" }, 413);
+  }
+  if (!isAllowedOrigin(req.headers.get("origin"), req.url)) {
+    return reply({ error: "forbidden" }, 403);
+  }
+
+  const raw = await req.text();
+  if (raw.length > MAX_BODY_BYTES) return reply({ error: "too_large" }, 413);
+  let body: unknown;
   try {
-    body = (await req.json()) ?? {};
+    body = JSON.parse(raw);
   } catch {
-    return NextResponse.json({ error: "Invalid JSON." }, { status: 400 });
+    return reply({ error: "Invalid JSON." }, 400);
   }
 
-  if (typeof body.honeypot === "string" && body.honeypot.length > 0) {
-    // Silent accept so bots stop retrying.
-    return NextResponse.json({ ok: true });
+  // Honeypot: bots fill every field. Pretend success so they stop retrying.
+  const honeypot = (body as { honeypot?: unknown } | null)?.honeypot;
+  if (typeof honeypot === "string" && honeypot.length > 0) return reply({ ok: true });
+
+  const valid = validateContact(body);
+  if (!valid.ok) return reply({ error: valid.error }, valid.status);
+
+  const secret = rateLimitSecret();
+  if (!emailConfigured() || !secret) {
+    const missing = ["RESEND_API_KEY", "CONTACT_INBOX", "RATE_LIMIT_SECRET"].filter((k) => !process.env[k]?.trim());
+    console.error("Contact form is not configured; missing:", missing.join(", "));
+    return reply({ error: "failed" }, 503);
   }
 
-  const rawName = typeof body.name === "string" ? body.name : "";
-  const rawEmail = typeof body.email === "string" ? body.email : "";
-  const rawBudget = typeof body.budget === "string" ? body.budget : "";
-  const rawNote = typeof body.note === "string" ? body.note : "";
-
-  const name = sanitizeUserText(rawName, 120);
-  const email = sanitizeUserText(rawEmail, 120);
-  const budget = sanitizeUserText(rawBudget, 120);
-  const note = sanitizeUserText(rawNote, 2000);
-
-  if (name.length < 2 || /[\r\n]/.test(name)) {
-    return NextResponse.json({ error: "Name is required." }, { status: 400 });
-  }
-  if (!email || !isValidEmail(email)) {
-    return NextResponse.json(
-      { error: "A valid email is required." },
-      { status: 400 },
-    );
-  }
-  if (!budget) {
-    return NextResponse.json(
-      { error: "Budget tier is required." },
-      { status: 400 },
-    );
+  const limit = await checkLimits(
+    { ip: hashId(secret, clientIp(req)), recipient: hashId(secret, valid.data.email) },
+    getCounter(secret),
+    Date.now(),
+  );
+  if (!limit.ok) {
+    return reply({ error: "rate_limited" }, 429, { "Retry-After": String(limit.retryAfterSec) });
   }
 
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  if (!apiKey) {
-    return NextResponse.json({ error: "Email delivery is unavailable." }, { status: 503 });
-  }
-
-  try {
-    const resend = new Resend(apiKey);
-    const { data, error } = await resend.emails.send({
-      from: "LN Technologies Contact <website@larpn.dev>",
-      to: "info@larpn.dev",
-      replyTo: email,
-      subject: `LN Technologies inquiry from ${name}`,
-      text: [
-        `Name: ${name}`,
-        `Email: ${email}`,
-        `Budget: ${budget}`,
-        "",
-        "Notes:",
-        note || "(none)",
-      ].join("\n"),
-    });
-
-    if (!error && data?.id) {
-      return NextResponse.json({ ok: true });
-    }
-    console.error("Contact email rejected by Resend", error?.name ?? "missing_message_id");
-  } catch {
-    console.error("Contact email request to Resend failed");
-  }
-
-  return NextResponse.json({ error: "Email delivery failed." }, { status: 502 });
+  const outcome = await sendInquiry(valid.data);
+  if (outcome === "sent") return reply({ ok: true });
+  if (outcome === "quota") return reply({ error: "busy" }, 503);
+  return reply({ error: "failed" }, 502);
 }
