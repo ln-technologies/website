@@ -21,17 +21,7 @@ const TOOLS = [
 ] as const;
 type ToolId = (typeof TOOLS)[number]["id"];
 
-const ALSO_BUILT = [
-  "Ad blockers",
-  "Discord bots",
-  "Invoice generators",
-  "Price trackers",
-  "File renamers",
-  "Social media cleanup",
-  "Form fillers",
-];
-
-export default function CustomSoftwareSpecialty({ onNext }: { onNext: (e: React.MouseEvent<HTMLElement>) => void }) {
+export default function CustomSoftwareSpecialty() {
   const [tool, setTool] = useState<ToolId>("flow");
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -105,21 +95,7 @@ export default function CustomSoftwareSpecialty({ onNext }: { onNext: (e: React.
     </ul>
   );
 
-  const below = (
-    <div>
-      <h2 className="text-2xl font-light tracking-tight text-white sm:text-3xl">Other things we&apos;ve built</h2>
-      <p className="page-copy mt-3 max-w-xl">If you&apos;d pay someone to do it by hand every week, it can probably run itself.</p>
-      <ul className="mt-8 flex flex-wrap gap-2">
-        {ALSO_BUILT.map((x) => (
-          <li key={x} className="rounded-full border border-line px-4 py-2 text-sm text-white/70">
-            {x}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-
   return (
-    <SpecialtyShell specialty={SPECIALTIES[3]} onNext={onNext} controls={controls} preview={preview} below={below} />
+    <SpecialtyShell specialty={SPECIALTIES[3]} controls={controls} preview={preview} />
   );
 }

@@ -1,81 +1,18 @@
-// Data and state for the "Tap through an app" demo.
+// Data, state and pretend-backend rules for the full-stack app demo: a bakery
+// ordering app whose every tap talks to a backend you can watch.
 // Dependency-free so Node's test runner can import it directly.
-
-export type AppBusinessId = "bakery" | "gym" | "groomer";
 
 export type AppItem = { id: string; name: string; detail: string; priceCents: number };
 
-export type AppBusiness = {
-  label: string;
-  defaultName: string;
-  greeting: string;
-  listTab: string;
-  cartTab: string;
-  addLabel: string;
-  confirmLabel: string;
-  doneTitle: string;
-  notification: string;
-  /** 1 for bookings (you can't book the same class twice), more for orders. */
-  maxPerItem: number;
-  items: AppItem[];
-};
+export const DEFAULT_APP_NAME = "Crumb";
+export const MAX_PER_ITEM = 9;
 
-export const APP_BUSINESSES: Record<AppBusinessId, AppBusiness> = {
-  bakery: {
-    label: "Bakery",
-    defaultName: "Crumb",
-    greeting: "Fresh out of the oven",
-    listTab: "Menu",
-    cartTab: "Bag",
-    addLabel: "Add",
-    confirmLabel: "Place order",
-    doneTitle: "Order placed",
-    notification: "Your order is ready for pickup at 8:15.",
-    maxPerItem: 9,
-    items: [
-      { id: "croissant", name: "Butter croissant", detail: "Laminated, 27 layers", priceCents: 375 },
-      { id: "sourdough", name: "Country sourdough", detail: "48-hour ferment", priceCents: 850 },
-      { id: "bun", name: "Cardamom bun", detail: "Swedish-style knot", priceCents: 425 },
-      { id: "latte", name: "Oat latte", detail: "Double shot", priceCents: 550 },
-    ],
-  },
-  gym: {
-    label: "Gym",
-    defaultName: "Lift",
-    greeting: "Classes this week",
-    listTab: "Classes",
-    cartTab: "Booked",
-    addLabel: "Book",
-    confirmLabel: "Confirm classes",
-    doneTitle: "You're booked",
-    notification: "Spin class starts in 1 hour. See you there.",
-    maxPerItem: 1,
-    items: [
-      { id: "spin", name: "Spin", detail: "Mon 6:30 AM, 45 min", priceCents: 0 },
-      { id: "strength", name: "Strength basics", detail: "Tue 12:00 PM, 50 min", priceCents: 0 },
-      { id: "yoga", name: "Slow flow yoga", detail: "Wed 7:00 PM, 60 min", priceCents: 0 },
-      { id: "hiit", name: "HIIT circuit", detail: "Sat 9:00 AM, 30 min", priceCents: 0 },
-    ],
-  },
-  groomer: {
-    label: "Pet groomer",
-    defaultName: "Fluff",
-    greeting: "Pamper your pet",
-    listTab: "Services",
-    cartTab: "Visit",
-    addLabel: "Add",
-    confirmLabel: "Book visit",
-    doneTitle: "Visit booked",
-    notification: "Biscuit's groom is confirmed for Sat 10:00 AM.",
-    maxPerItem: 1,
-    items: [
-      { id: "bath", name: "Bath and brush", detail: "All coat types", priceCents: 4500 },
-      { id: "cut", name: "Full haircut", detail: "Includes bath", priceCents: 7500 },
-      { id: "nails", name: "Nail trim", detail: "Quick, 10 min", priceCents: 1500 },
-      { id: "teeth", name: "Teeth cleaning", detail: "Fresh breath", priceCents: 2000 },
-    ],
-  },
-};
+export const MENU: readonly AppItem[] = [
+  { id: "croissant", name: "Butter croissant", detail: "Laminated, 27 layers", priceCents: 375 },
+  { id: "sourdough", name: "Country sourdough", detail: "48-hour ferment", priceCents: 850 },
+  { id: "bun", name: "Cardamom bun", detail: "Swedish-style knot", priceCents: 425 },
+  { id: "latte", name: "Oat latte", detail: "Double shot", priceCents: 550 },
+];
 
 export type AppTab = "home" | "list" | "cart" | "done";
 export type AppState = { tab: AppTab; cart: Record<string, number> };
@@ -124,3 +61,40 @@ export function cartTotalCents(cart: Record<string, number>, items: readonly App
 export function formatPrice(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
 }
+
+/** "2× Butter croissant, 1× Oat latte", in menu order. */
+export function orderSummary(cart: Record<string, number>, items: readonly AppItem[]): string {
+  return items
+    .filter((item) => cart[item.id])
+    .map((item) => `${cart[item.id]}× ${item.name}`)
+    .join(", ");
+}
+
+// ── The pretend backend ────────────────────────────────────────────────────
+
+export type Network = "fast" | "slow";
+export type ServerMode = "up" | "down";
+export type Method = "GET" | "PUT" | "POST" | "PATCH";
+
+/** Round-trip time for one request. `rand` is 0..1 (Math.random in the app). */
+export function latencyMs(network: Network, rand: number): number {
+  const [lo, hi] = network === "fast" ? [60, 180] : [900, 1600];
+  return Math.round(lo + (hi - lo) * Math.min(1, Math.max(0, rand)));
+}
+
+/** What the server answers: 503 during an outage, 201 for a new order, 200 otherwise. */
+export function responseStatus(method: Method, server: ServerMode): number {
+  if (server === "down") return 503;
+  return method === "POST" ? 201 : 200;
+}
+
+export type OrderStatus = "paid" | "preparing" | "ready";
+
+/** The steps an order moves through after it's placed, as the kitchen updates it. */
+export const ORDER_STEPS: readonly { status: OrderStatus; label: string }[] = [
+  { status: "paid", label: "Paid" },
+  { status: "preparing", label: "Preparing" },
+  { status: "ready", label: "Ready for pickup" },
+];
+
+export const FIRST_ORDER_ID = 1042;

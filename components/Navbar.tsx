@@ -8,10 +8,43 @@ import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
-  { label: "Work", href: "/services" },
-  { label: "Specialties", href: "/about" },
+  { label: "Services", href: "/services" },
+  { label: "Work", href: "/work" },
   { label: "Contact", href: "/contact" },
 ];
+
+/**
+ * Glide back to the top: ease-in-out over a time that grows with the distance,
+ * so a long page doesn't snap. Stops if the visitor scrolls or taps meanwhile.
+ */
+function glideToTop() {
+  const from = window.scrollY;
+  if (from === 0) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return;
+  }
+  const duration = Math.min(1400, 500 + from * 0.12);
+  const start = performance.now();
+  let frame = 0;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener("wheel", stop);
+    window.removeEventListener("touchstart", stop);
+    window.removeEventListener("keydown", stop);
+  };
+  window.addEventListener("wheel", stop, { passive: true });
+  window.addEventListener("touchstart", stop, { passive: true });
+  window.addEventListener("keydown", stop);
+  const step = (now: number) => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+    window.scrollTo({ top: from * (1 - eased), behavior: "instant" });
+    if (t < 1) frame = requestAnimationFrame(step);
+    else stop();
+  };
+  frame = requestAnimationFrame(step);
+}
 
 // Return true when `pathname` is on/under `href`. Root is matched exactly.
 function isActive(pathname: string, href: string) {
@@ -35,19 +68,19 @@ export default function Navbar() {
     router.prefetch("/");
   };
 
-  // When you're on a sub-page (e.g. /services/client-work) and click a
-  // top-level nav item (Work → /services), Link's default optimisation can
+  // When you're on a sub-page and click a top-level nav item, Link's default
+  // optimisation can
   // bail because the URL "appears" to match. Push imperatively so clicking
   // a section in the nav always behaves like a back navigation to its hub.
   const handleNavClick =
     (href: string) =>
     (e: React.MouseEvent<HTMLAnchorElement>) => {
-      // Sub-route case: /about/foo → /about.
+      // Sub-route case: /work/foo → /work.
       if (pathname !== href && pathname.startsWith(href + "/")) {
         e.preventDefault();
         router.push(href);
       }
-      // Same-pathname-with-search-params case: /about?p=4 → /about.
+      // Same-pathname-with-search-params case: /services?p=4 → /services.
       // Without intervening, Link sees a matching URL and does nothing.
       else if (
         pathname === href &&
@@ -96,6 +129,13 @@ export default function Navbar() {
           className="group"
           onMouseEnter={prefetchHome}
           onFocus={prefetchHome}
+          onClick={(e) => {
+            // Already home: glide to the top instead of reloading the page.
+            if (pathname !== "/") return;
+            e.preventDefault();
+            setOpen(false);
+            glideToTop();
+          }}
         >
           <span className="text-white font-medium text-sm tracking-[0.15em]">
             LN Technologies

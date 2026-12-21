@@ -1,13 +1,12 @@
 import Link from "next/link";
 import SocialsStrip from "./Socials";
-import { cn } from "@/lib/utils";
 
 const cols = [
   {
     label: "Explore",
     items: [
-      { label: "Specialties", href: "/about" },
-      { label: "Work", href: "/services" },
+      { label: "Services", href: "/services" },
+      { label: "Work", href: "/work" },
       { label: "FAQs", href: "/faqs" },
     ],
   },
@@ -23,12 +22,9 @@ const cols = [
 
 export default function Footer({
   showWordmark = false,
-  mobileSlim = false,
 }: {
   /** Show the oversized LN TECH behind the footer content on home. */
   showWordmark?: boolean;
-  /** Below md, collapse to just the © + Privacy/Terms row. Used on /about. */
-  mobileSlim?: boolean;
 } = {}) {
   return (
     <footer
@@ -50,12 +46,7 @@ export default function Footer({
       )}
       <div className="relative max-w-7xl mx-auto px-6 sm:px-10">
         {/* top row */}
-        <div
-          className={cn(
-            "grid-cols-1 sm:grid-cols-12 gap-12 pb-16 border-b border-white/10",
-            mobileSlim ? "hidden md:grid" : "grid"
-          )}
-        >
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-12 pb-16 border-b border-white/10">
           {/* wordmark + tagline + socials */}
           <div className="sm:col-span-6">
             <Link href="/" className="inline-block mb-6">
@@ -115,12 +106,7 @@ export default function Footer({
               Terms
             </Link>
           </div>
-          <p
-            className={cn(
-              "text-white/30 text-xs font-light tracking-[0.25em] uppercase",
-              mobileSlim && "hidden md:block"
-            )}
-          >
+          <p className="text-white/30 text-xs font-light tracking-[0.25em] uppercase">
             Engineered in the dark.
           </p>
         </div>

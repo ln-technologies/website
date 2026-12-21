@@ -1,11 +1,13 @@
 import Footer from "@/components/Footer";
-import WorkTimeline from "./WorkTimeline";
+import ServicesOverview from "@/components/specialties/ServicesOverview";
+import ServicesDemos from "@/components/specialties/ServicesDemos";
 
-export default function WorkPage() {
+export default function ServicesPage() {
   return (
     <>
-      <main className="bg-ink min-h-dvh">
-        <WorkTimeline />
+      <main className="min-h-dvh bg-ink">
+        <ServicesOverview />
+        <ServicesDemos />
       </main>
       <Footer />
     </>

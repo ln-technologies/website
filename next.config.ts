@@ -93,7 +93,17 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    return [{ source: "/templates", destination: "/services", permanent: true }];
+    return [
+      { source: "/templates", destination: "/work", permanent: true },
+      // Services used to live at /about (query such as ?p=2 is passed through).
+      { source: "/about", destination: "/services", permanent: true },
+      // The old project directories, from when /services was the Work page.
+      {
+        source: "/services/:category(websites|client-work|chrome-extensions|applications|projects)",
+        destination: "/work",
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [

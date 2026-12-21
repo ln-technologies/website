@@ -1,4 +1,4 @@
-// The four specialties shown on /about, in the owner's order.
+// The four services shown as live demos on /services, in the owner's order.
 // Dependency-free so Node's test runner can import it directly.
 
 export type SpecialtyId = "web" | "agentic" | "apps" | "custom";
@@ -6,8 +6,6 @@ export type SpecialtyId = "web" | "agentic" | "apps" | "custom";
 export type Specialty = {
   id: SpecialtyId;
   name: string;
-  /** Label used in the switcher on narrow screens. */
-  short: string;
   sentence: string;
 };
 
@@ -15,28 +13,24 @@ export const SPECIALTIES: readonly Specialty[] = [
   {
     id: "web",
     name: "Web development",
-    short: "Web",
     sentence:
       "Sites that load fast and feel alive. Build a tiny one below and every choice updates live.",
   },
   {
     id: "agentic",
     name: "Agentic workflows",
-    short: "Agents",
     sentence:
-      "AI agents that answer phones, book jobs and handle the busywork. Set one up for a business and listen to a test call.",
+      "AI agents that answer phones, book jobs and handle the busywork. Name your agent, then listen to a test call.",
   },
   {
     id: "apps",
     name: "Application development",
-    short: "Apps",
     sentence:
-      "Phone apps for iPhone and Android. Pick a business, then tap through the app we'd ship.",
+      "Full-stack apps: the app on your phone and the backend behind it. Place an order and watch every request, payment and database write happen.",
   },
   {
     id: "custom",
     name: "Custom software",
-    short: "Custom",
     sentence:
       "Automations, scripts, bots: whatever the job needs. These ones run right here in your browser.",
   },
@@ -58,24 +52,8 @@ export function parseSpecialtyParam(p: string | null): number {
   }
 }
 
-export function nextIndex(i: number): number {
-  return (i + 1) % SPECIALTIES.length;
-}
-
-/**
- * What a tile wave does once the screen is covered. Nothing if the visitor has
- * left the page; follow the address if they pressed Back/Forward mid-wave;
- * otherwise show `target` and add it to history if the address doesn't say so yet.
- */
-export function planSwap(s: {
-  mounted: boolean;
-  path: string;
-  searchAtStart: string;
-  searchNow: string;
-  target: number;
-}): { index: number; push: boolean } | null {
-  if (!s.mounted || s.path !== "/about") return null;
-  const inUrl = parseSpecialtyParam(new URLSearchParams(s.searchNow).get("p"));
-  if (s.searchNow !== s.searchAtStart) return { index: inUrl, push: false };
-  return { index: s.target, push: inUrl !== s.target };
+/** Step through the services in a loop: after the last comes the first, and back. */
+export function stepIndex(i: number, step: number): number {
+  const n = SPECIALTIES.length;
+  return (((i + step) % n) + n) % n;
 }

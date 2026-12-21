@@ -437,6 +437,8 @@ function GraphCanvas({ preset }: { preset: GraphPreset }) {
         backgroundPosition: `${view.x + 10 * view.k}px ${view.y + 10 * view.k}px`,
       }}
       role="region"
+      // Dragging here moves the graph, not the services slider.
+      data-no-swipe
       aria-label="Tool workflow canvas. Arrow keys move, plus and minus zoom, 0 resets."
       tabIndex={0}
       onPointerDown={onPointerDown}

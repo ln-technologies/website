@@ -17,7 +17,7 @@ const LOOKS = (Object.keys(PALETTES) as PaletteId[]).map((id) => ({
 
 type Device = "desktop" | "phone";
 
-export default function WebDevSpecialty({ onNext }: { onNext: (e: React.MouseEvent<HTMLElement>) => void }) {
+export default function WebDevSpecialty() {
   const [name, setName] = useState("Juniper Coffee");
   const [tagline, setTagline] = useState("Small-batch coffee, roasted every morning.");
   const [palette, setPalette] = useState<PaletteId>("night");
@@ -83,6 +83,6 @@ export default function WebDevSpecialty({ onNext }: { onNext: (e: React.MouseEve
   );
 
   return (
-    <SpecialtyShell specialty={SPECIALTIES[0]} onNext={onNext} controls={controls} preview={preview} />
+    <SpecialtyShell specialty={SPECIALTIES[0]} controls={controls} preview={preview} />
   );
 }

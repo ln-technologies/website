@@ -195,7 +195,7 @@ export default function CallPanel({
   ].filter(Boolean) as string[];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-ink-elev">
+    <div>
       <div className="flex items-center justify-between gap-4 border-b border-white/5 px-5 py-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-ember/15 text-sm font-medium text-ember">

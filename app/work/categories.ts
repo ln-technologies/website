@@ -1,6 +1,4 @@
 export type WorkStatus = "private" | "in-progress" | "active";
-export const workTypes = ["Websites", "Applications", "Projects"] as const;
-export type WorkType = (typeof workTypes)[number];
 
 export type WorkItem = {
   title: string;
@@ -16,7 +14,6 @@ export type WorkItem = {
 export type Category = {
   slug: string;
   name: string;
-  type: WorkType;
   items: WorkItem[];
 };
 
@@ -24,13 +21,12 @@ export const categories: Category[] = [
   {
     slug: "websites",
     name: "Websites",
-    type: "Websites",
     items: [
       {
         title: "Ad Defense",
         subtitle: "Ad blocker landing page",
         href: "https://addefense.me/",
-        date: "2026-06",
+        date: "2025-06",
       },
       {
         title: "Landmark",
@@ -65,13 +61,12 @@ export const categories: Category[] = [
   {
     slug: "client-work",
     name: "Client work",
-    type: "Websites",
     items: [
       {
         title: "My Natural Me",
         subtitle: "Website",
         href: "https://dementiacaregiversupport.org/",
-        date: "2026-03",
+        date: "2025-03",
       },
       {
         title: "Kaizen PM Consulting",
@@ -79,43 +74,35 @@ export const categories: Category[] = [
         href: "https://www.kaizenpmconsulting.com/",
         date: "2026-05",
       },
-      {
-        title: "Tab Saver",
-        subtitle: "Website",
-        href: "https://chromewebstore.google.com/detail/tab-saver/nonbbacblhbkhblenjgljomlllcppidp",
-        date: "2026-01",
-      },
     ],
   },
   {
     slug: "chrome-extensions",
     name: "Chrome Extensions",
-    type: "Applications",
     items: [
       {
         title: "Ad Defense",
         subtitle: "Ad blocker",
         href: "https://chromewebstore.google.com/detail/ad-immunity-ad-blocker/lnoponmddlnbkgkmpkmdpjgclpinplkk",
-        date: "2025-11",
+        date: "2026-11",
         status: "active",
       },
       {
         title: "Tab Saver",
         subtitle: "Tab session manager",
         href: "https://chromewebstore.google.com/detail/tab-saver/nonbbacblhbkhblenjgljomlllcppidp",
-        date: "2025-07",
+        date: "2024-07",
       },
     ],
   },
   {
     slug: "applications",
     name: "Applications",
-    type: "Applications",
     items: [
       {
         title: "Yapn",
         subtitle: "AI voice-agency analytics dashboard",
-        date: "2025-08",
+        date: "2024-08",
         status: "private",
       },
       {
@@ -128,7 +115,7 @@ export const categories: Category[] = [
         title: "Algorithm Visualizer",
         subtitle: "Interactive learning platform",
         href: "https://algorithm-visuals.vercel.app/",
-        date: "2025-02",
+        date: "2024-02",
       },
       {
         title: "TimeTravel",
@@ -140,13 +127,12 @@ export const categories: Category[] = [
   {
     slug: "projects",
     name: "Projects",
-    type: "Projects",
     items: [
       {
         title: "Flappy Face",
         subtitle: "Game",
         href: "https://omarayman23.github.io/flappyFace/",
-        date: "2025",
+        date: "2024",
       },
       {
         title: "Terminal ping-pong",
@@ -163,7 +149,3 @@ export const categories: Category[] = [
     ],
   },
 ];
-
-export function getCategory(slug: string): Category | undefined {
-  return categories.find((c) => c.slug === slug);
-}

@@ -1,4 +1,4 @@
-// Other agents LN builds. Moved from the old Software engineering practice
+// Other agents LN builds, listed on /services. Moved from the old Software engineering practice
 // screen (components/SoftwareEngineeringPractice.tsx) when /about was redesigned.
 
 export type Agent = {

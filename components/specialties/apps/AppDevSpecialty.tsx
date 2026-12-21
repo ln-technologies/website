@@ -1,112 +1,146 @@
 "use client";
 
-import { useState } from "react";
-import { Bell, CreditCard, LayoutDashboard, Smartphone } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import SpecialtyShell from "../SpecialtyShell";
-import { cn } from "@/lib/utils";
 import { ChoiceGroup, TextField } from "../ui";
 import { SPECIALTIES } from "../data";
-import PhoneApp from "./PhoneApp";
-import { APP_BUSINESSES, type AppBusinessId } from "./app-data";
+import PhoneApp, { type PhoneApi } from "./PhoneApp";
+import BackendPanel, { type EventEntry, type HttpEntry, type LogEntry, type OrderRow } from "./BackendPanel";
+import {
+  DEFAULT_APP_NAME,
+  FIRST_ORDER_ID,
+  MENU,
+  cartTotalCents,
+  formatPrice,
+  latencyMs,
+  orderSummary,
+  responseStatus,
+  type Method,
+  type Network,
+  type OrderStatus,
+  type ServerMode,
+} from "./app-data";
 
-const BUSINESS_OPTIONS = (Object.keys(APP_BUSINESSES) as AppBusinessId[]).map((id) => ({
-  value: id,
-  label: APP_BUSINESSES[id].label,
-}));
-
-const ACCENTS = [
-  { value: "#ff6b1a", label: "Orange", swatch: "#ff6b1a" },
-  { value: "#38bdf8", label: "Sky", swatch: "#38bdf8" },
-  { value: "#a3e635", label: "Lime", swatch: "#a3e635" },
-  { value: "#f472b6", label: "Pink", swatch: "#f472b6" },
+const NETWORK_OPTIONS = [
+  { value: "fast", label: "Fast Wi-Fi" },
+  { value: "slow", label: "Slow 3G" },
 ] as const;
-type Accent = (typeof ACCENTS)[number]["value"];
-
-const THEMES = [
-  { value: "dark", label: "Dark" },
-  { value: "light", label: "Light" },
-] as const;
-
-// What every app comes with. Shown around the phone: two callouts on each side
-// on wide screens, a 2×2 grid under the phone on narrow ones. `place` puts each
-// one in the wide layout's grid (left/right column, top/bottom row) and `side`
-// says which way it faces, so its leader line always runs toward the phone.
-const SHIPS_WITH = [
-  { Icon: Smartphone, text: "iPhone and Android from one build", side: "left", place: "@2xl:col-start-1 @2xl:row-start-1" },
-  { Icon: CreditCard, text: "Sign-in and payments", side: "right", place: "@2xl:col-start-3 @2xl:row-start-1" },
-  { Icon: Bell, text: "Push notifications", side: "left", place: "@2xl:col-start-1 @2xl:row-start-2" },
-  { Icon: LayoutDashboard, text: "A dashboard for you to manage orders and bookings", side: "right", place: "@2xl:col-start-3 @2xl:row-start-2" },
+const SERVER_OPTIONS = [
+  { value: "up", label: "Online" },
+  { value: "down", label: "Outage" },
 ] as const;
 
-export default function AppDevSpecialty({ onNext }: { onNext: (e: React.MouseEvent<HTMLElement>) => void }) {
-  const [business, setBusiness] = useState<AppBusinessId>("bakery");
-  // null until the visitor types, so the name follows the chosen business by default.
+const MAX_LOG = 8;
+// Opening the app loaded the menu.
+const FIRST_LOG: LogEntry[] = [{ id: 0, kind: "http", from: "App", method: "GET", path: "/api/menu", status: 200, ms: 94 }];
+
+type NewEntry = Omit<HttpEntry, "id"> | Omit<EventEntry, "id">;
+
+export default function AppDevSpecialty() {
+  // null until the visitor types, so the name shows the default.
   const [customName, setCustomName] = useState<string | null>(null);
-  const [accent, setAccent] = useState<Accent>("#ff6b1a");
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const appName = customName ?? APP_BUSINESSES[business].defaultName;
+  const [network, setNetwork] = useState<Network>("fast");
+  const [server, setServer] = useState<ServerMode>("up");
+  const [log, setLog] = useState<LogEntry[]>(FIRST_LOG);
+  const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [lastOrder, setLastOrder] = useState<number | null>(null);
+  const appName = customName ?? DEFAULT_APP_NAME;
+
+  // Requests read the switches when they run, not when they were created.
+  const settings = useRef({ network, server });
+  useEffect(() => {
+    settings.current = { network, server };
+  }, [network, server]);
+
+  // Unmounting clears every pending timer, so nothing updates a gone component.
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+  const wait = (ms: number) => new Promise<void>((resolve) => timers.current.push(window.setTimeout(resolve, ms)));
+
+  const seq = useRef(0);
+  const orderIds = useRef(FIRST_ORDER_ID);
+
+  const add = (entry: NewEntry) => {
+    const id = ++seq.current;
+    setLog((l) => [{ ...entry, id }, ...l].slice(0, MAX_LOG));
+    return id;
+  };
+  const settle = (id: number, status: number, ms: number) =>
+    setLog((l) => l.map((e) => (e.id === id && e.kind === "http" ? { ...e, status, ms } : e)));
+
+  /** One round trip. The kitchen sits on the restaurant's fast line, whatever the phone's network. */
+  const request = async (method: Method, path: string, from: "App" | "Kitchen" = "App") => {
+    const id = add({ kind: "http", from, method, path, status: null });
+    const ms = latencyMs(from === "Kitchen" ? "fast" : settings.current.network, Math.random());
+    await wait(ms);
+    const status = responseStatus(method, settings.current.server);
+    settle(id, status, ms);
+    return status;
+  };
+
+  // The kitchen dashboard moves an order along; during an outage it retries until it gets through.
+  const advance = async (orderId: number, status: OrderStatus) => {
+    while ((await request("PATCH", `/api/orders/${orderId}`, "Kitchen")) >= 400) await wait(1500);
+    setOrders((rows) => rows.map((r) => (r.id === orderId ? { ...r, status } : r)));
+  };
+
+  const api: PhoneApi = {
+    syncCart: async () => (await request("PUT", "/api/cart")) < 400,
+
+    placeOrder: async (cart) => {
+      const totalCents = cartTotalCents(cart, MENU);
+      const id = add({ kind: "http", from: "App", method: "POST", path: "/api/orders", status: null });
+      const ms = latencyMs(settings.current.network, Math.random());
+      await wait(ms / 2);
+      if (settings.current.server === "down") {
+        await wait(ms / 2);
+        settle(id, 503, ms);
+        return false;
+      }
+      // Server side: charge the card, then store the order, then answer the app.
+      add({ kind: "event", service: "Stripe", text: `Charged card ${formatPrice(totalCents)}` });
+      await wait(ms / 2);
+      const orderId = orderIds.current++;
+      add({ kind: "event", service: "Database", text: `Saved order ${orderId}` });
+      setOrders((rows) => [{ id: orderId, items: orderSummary(cart, MENU), totalCents, status: "paid" as const }, ...rows].slice(0, 4));
+      setLastOrder(orderId);
+      settle(id, 201, ms);
+
+      void (async () => {
+        await wait(2200);
+        await advance(orderId, "preparing");
+        await wait(2600);
+        await advance(orderId, "ready");
+        add({ kind: "event", service: "Push", text: `Sent "order ${orderId} is ready" to the phone` });
+      })();
+      return true;
+    },
+  };
+
+  const last = orders.find((o) => o.id === lastOrder);
 
   const preview = (
-    <div className="@container relative overflow-hidden rounded-2xl border border-line bg-ink-elev px-3 py-8 sm:px-6 @2xl:py-10">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 transition-[background] duration-700"
-        style={{ background: `radial-gradient(40% 45% at 50% 55%, ${accent}26, transparent 70%)` }}
-      />
-      <div className="relative grid grid-cols-2 gap-3 @2xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] @2xl:grid-rows-2 @2xl:gap-x-6 @2xl:gap-y-0">
-        <div className="col-span-2 mb-3 @2xl:col-span-1 @2xl:col-start-2 @2xl:row-span-2 @2xl:row-start-1 @2xl:mb-0">
-          <PhoneApp key={business} business={business} appName={appName} accent={accent} dark={theme === "dark"} />
-          <p className="mt-5 text-center text-[13px] text-white/45">Tap around. It works.</p>
+    <div className="@container rounded-2xl border border-line bg-ink-elev p-3 sm:p-5">
+      <div className="grid gap-5 @2xl:grid-cols-[300px_minmax(0,1fr)]">
+        <div>
+          <PhoneApp appName={appName} api={api} order={last ? { id: last.id, status: last.status } : null} />
+          <p className="mt-4 text-center text-[13px] text-white/45">Tap around. Every change goes through the backend.</p>
         </div>
-
-        {/* `contents` lets each item sit in the grid above; role keeps it a list. */}
-        <ul role="list" aria-label="What ships with your app" className="contents">
-          {SHIPS_WITH.map(({ Icon, text, side, place }) => (
-            <li
-              key={text}
-              className={cn(
-                "flex flex-col items-start gap-2.5 rounded-xl border border-line bg-white/[0.02] p-3.5",
-                "@lg:flex-row @lg:items-center @lg:gap-3",
-                "@2xl:self-center @2xl:rounded-none @2xl:border-0 @2xl:bg-transparent @2xl:p-0",
-                side === "left" && "@2xl:flex-row-reverse @2xl:text-right",
-                place,
-              )}
-            >
-              {/* Leader line to the phone, wide layout only. The dot marks the phone end. */}
-              <span
-                aria-hidden
-                className={cn(
-                  "relative hidden h-px min-w-4 flex-1 bg-white/20 @2xl:block",
-                  "before:absolute before:top-1/2 before:size-1.5 before:-translate-y-1/2 before:rounded-full before:bg-(--accent) before:transition-colors before:duration-500",
-                  side === "left" ? "before:right-0" : "before:left-0",
-                )}
-                style={{ "--accent": accent } as React.CSSProperties}
-              />
-              <span
-                aria-hidden
-                className="grid size-9 shrink-0 place-items-center rounded-xl transition-colors duration-500"
-                style={{ background: `${accent}1f`, color: accent }}
-              >
-                <Icon size={17} />
-              </span>
-              <span className="min-w-0 text-[13px] leading-snug text-white/80 @2xl:max-w-[16ch] @2xl:text-sm">{text}</span>
-            </li>
-          ))}
-        </ul>
+        <BackendPanel log={log} orders={orders} server={server} />
       </div>
     </div>
   );
 
   const controls = (
     <>
-      <ChoiceGroup label="Business" options={BUSINESS_OPTIONS} value={business} onChange={setBusiness} />
       <TextField label="App name" value={appName} onChange={setCustomName} maxLength={14} />
-      <ChoiceGroup label="Accent colour" options={ACCENTS} value={accent} onChange={setAccent} />
-      <ChoiceGroup label="Theme" options={THEMES} value={theme} onChange={setTheme} />
+      <ChoiceGroup label="Network" options={NETWORK_OPTIONS} value={network} onChange={setNetwork} />
+      <ChoiceGroup label="Server" options={SERVER_OPTIONS} value={server} onChange={setServer} />
+      <p className="text-[13px] leading-relaxed text-white/45">
+        Switch the server to Outage, then add to your bag or pay. The app keeps working and tells you what happened.
+      </p>
     </>
   );
 
-  return (
-    <SpecialtyShell specialty={SPECIALTIES[2]} onNext={onNext} controls={controls} preview={preview} />
-  );
+  return <SpecialtyShell specialty={SPECIALTIES[2]} controls={controls} preview={preview} />;
 }
