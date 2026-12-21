@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
@@ -18,21 +17,6 @@ import { SplineScene, SplineErrorBoundary, EmberFallback } from "./SplineScene";
 //   - unknown (null, pre-mount): a neutral ember fallback.
 export default function Hero() {
   const isDesktop = useIsDesktop();
-  // On mobile, defer the ~600KB three.js bundle until the main thread is idle so
-  // the LCP text + CTA paint first. Desktop uses the persistent background.
-  const [splineReady, setSplineReady] = useState(false);
-
-  useEffect(() => {
-    if (isDesktop !== false) return;
-    if (window.requestIdleCallback) {
-      const handle = window.requestIdleCallback(() => setSplineReady(true), {
-        timeout: 2500,
-      });
-      return () => window.cancelIdleCallback(handle);
-    }
-    const handle = window.setTimeout(() => setSplineReady(true), 1200);
-    return () => window.clearTimeout(handle);
-  }, [isDesktop]);
 
   return (
     // NOTE: `md:bg-transparent` (>=768px) must stay in lockstep with the
@@ -43,13 +27,9 @@ export default function Hero() {
     <section className="relative w-full h-dvh min-h-[640px] sm:min-h-[760px] overflow-hidden bg-ink md:bg-transparent">
       {isDesktop === false && (
         <div className="absolute inset-0">
-          {splineReady ? (
-            <SplineErrorBoundary fallback={<EmberFallback />}>
-              <SplineScene />
-            </SplineErrorBoundary>
-          ) : (
-            <EmberFallback />
-          )}
+          <SplineErrorBoundary fallback={<EmberFallback />}>
+            <SplineScene />
+          </SplineErrorBoundary>
         </div>
       )}
       {isDesktop === null && (

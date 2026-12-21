@@ -2,6 +2,7 @@
 
 import { Component, ReactNode, useState } from "react";
 import dynamic from "next/dynamic";
+import type { Application } from "@splinetool/runtime";
 
 // ─── Error boundary ────────────────────────────────────────────────────────
 
@@ -44,9 +45,11 @@ export function EmberFallback() {
 
 // Spline ships ~600 KB of WebGL/runtime code that is purely decorative here.
 // Lazy-load it client-side so the LCP text + CTA paint without waiting for it.
+// No loading placeholder here: SplineScene already keeps the ember glow
+// underneath until the scene is ready, and a second one would double it.
 const Spline = dynamic(() => import("@splinetool/react-spline"), {
   ssr: false,
-  loading: () => <EmberFallback />,
+  loading: () => null,
 });
 
 const SCENE_URL =
@@ -70,28 +73,45 @@ function nukeWatermarks() {
 
 // ─── Spline canvas — no parent transforms, stays crisp ─────────────────────
 
+const FADE = "opacity 700ms cubic-bezier(0.22, 1, 0.36, 1)";
+
 export function SplineScene() {
   const [ready, setReady] = useState(false);
 
-  const handleLoad = () => {
+  const handleLoad = (app: Application) => {
+    // The scene ships with a dark-grey backdrop; every page is pure black.
+    app.setBackgroundColor("#000000");
     setReady(true);
     nukeWatermarks();
     setTimeout(nukeWatermarks, 800);
   };
 
+  // The ember glow stays underneath and the scene fades in over it, instead
+  // of the canvas popping in the moment it's ready. If the scene never loads,
+  // the glow simply stays.
   return (
     <div className="absolute inset-0">
-      {!ready && <EmberFallback />}
-      <Spline
-        scene={SCENE_URL}
-        onLoad={handleLoad}
-        style={{
-          width: "100%",
-          height: "100%",
-          // canvas is purely decorative — let wheel/touch events scroll the page
-          pointerEvents: "none",
-        }}
-      />
+      <div
+        className="absolute inset-0"
+        style={{ opacity: ready ? 0 : 1, transition: FADE }}
+      >
+        <EmberFallback />
+      </div>
+      <div
+        className="absolute inset-0"
+        style={{ opacity: ready ? 1 : 0, transition: FADE }}
+      >
+        <Spline
+          scene={SCENE_URL}
+          onLoad={handleLoad}
+          style={{
+            width: "100%",
+            height: "100%",
+            // canvas is purely decorative — let wheel/touch events scroll the page
+            pointerEvents: "none",
+          }}
+        />
+      </div>
     </div>
   );
 }
