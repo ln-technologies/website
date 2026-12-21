@@ -74,12 +74,20 @@ function nukeWatermarks() {
 // ─── Spline canvas — no parent transforms, stays crisp ─────────────────────
 
 const FADE = "opacity 700ms cubic-bezier(0.22, 1, 0.36, 1)";
+// The scene bakes in a film-grain pass: on a black backdrop it still paints
+// specks of 1–25/255, which reads as dark grey next to the pure-black pages.
+// This maps everything up to ~20/255 to black and leaves the orange within a
+// few percent (out = 0.91 × ((in − 0.5) × 1.2 + 0.5)).
+const GRAIN_TO_BLACK = "contrast(1.2) brightness(0.91)";
 
 export function SplineScene() {
   const [ready, setReady] = useState(false);
+  // Once the fade has finished, drop the glow: its blurred, pulsing layers keep
+  // repainting even at opacity 0.
+  const [glowGone, setGlowGone] = useState(false);
 
   const handleLoad = (app: Application) => {
-    // The scene ships with a dark-grey backdrop; every page is pure black.
+    // Every page is pure black; make sure the scene's clear colour is too.
     app.setBackgroundColor("#000000");
     setReady(true);
     nukeWatermarks();
@@ -91,15 +99,20 @@ export function SplineScene() {
   // the glow simply stays.
   return (
     <div className="absolute inset-0">
+      {!glowGone && (
+        <div
+          className="absolute inset-0"
+          style={{ opacity: ready ? 0 : 1, transition: FADE }}
+          onTransitionEnd={(e) => {
+            if (ready && e.target === e.currentTarget) setGlowGone(true);
+          }}
+        >
+          <EmberFallback />
+        </div>
+      )}
       <div
         className="absolute inset-0"
-        style={{ opacity: ready ? 0 : 1, transition: FADE }}
-      >
-        <EmberFallback />
-      </div>
-      <div
-        className="absolute inset-0"
-        style={{ opacity: ready ? 1 : 0, transition: FADE }}
+        style={{ opacity: ready ? 1 : 0, transition: FADE, filter: GRAIN_TO_BLACK }}
       >
         <Spline
           scene={SCENE_URL}
