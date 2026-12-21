@@ -60,3 +60,26 @@ test("only same-site origins are allowed", () => {
 test("body cap is 10 KB", () => {
   assert.equal(MAX_BODY_BYTES, 10_000);
 });
+
+for (const email of [
+  "<x@larpn.dev>",
+  "x@larpn.dev.",
+  "X@LARPN.DEV",
+  "a@b.co>",
+  "\"a\"@b.co",
+  "a@b.co,c@d.co",
+  "a@b.co;c@d.co",
+  "a(b)@c.co",
+  "a@-",
+  "a@b.c",
+]) {
+  test(`rejects the tricky address ${JSON.stringify(email)}`, () => {
+    assert.equal(validateContact({ ...good, email }).ok, false);
+  });
+}
+
+test("ordinary addresses still pass", () => {
+  for (const email of ["first.last+tag@sub.example.co.uk", "o'neil@example.com".replace("'", ""), "a_b-c@xn--mnchen-3ya.de"]) {
+    assert.equal(validateContact({ ...good, email }).ok, true, email);
+  }
+});

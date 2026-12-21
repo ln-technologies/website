@@ -7,8 +7,8 @@ const ONE_YEAR = 60 * 60 * 24 * 365;
 //   - script-src 'unsafe-inline' — Next.js inlines a small bootstrap script and
 //                                  framer-motion writes inline style attributes;
 //                                  matching style-src below.
-//   - Web3Forms accepts browser submissions after our route validates the
-//     fields. Supabase remains server-only.
+//   - Forms post only to our own /api routes; email goes out server-side via
+//     Resend and Supabase is server-only, so neither needs a connect-src entry.
 //   - img-src allows the Unsplash + Pinterest CDNs already on the
 //     `images.remotePatterns` allowlist, plus inline data: URLs (used for the
 //     SVG grain texture in globals.css).
@@ -25,7 +25,7 @@ const cspParts = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://images.unsplash.com https://plus.unsplash.com https://i.pinimg.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.web3forms.com https://prod.spline.design https://va.vercel-scripts.com https://vitals.vercel-insights.com",
+  "connect-src 'self' https://prod.spline.design https://va.vercel-scripts.com https://vitals.vercel-insights.com",
   "media-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

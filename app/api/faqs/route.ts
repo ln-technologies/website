@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { getSupabaseServer, type FaqQuestion } from "@/lib/supabase.server";
 import { sanitizeUserText } from "@/lib/sanitize";
-import { prepareEmail } from "@/lib/form-delivery.server";
+import { isAllowedOrigin } from "@/lib/contact-validate";
+import { checkLimits, hashId } from "@/lib/rate-limit";
+import { clientIp, getCounter, rateLimitSecret } from "@/lib/rate-limit.server";
+import { emailConfigured, sendFaqForReview } from "@/lib/email/send.server";
 import type { PublicFaq } from "@/lib/faqs";
 
 // Route Handler runs on the server. The browser never talks to Supabase
@@ -79,12 +82,7 @@ export async function POST(req: Request) {
   // When the feed is offline, visitors can explicitly email a moderator.
   // Never silently retry an uncertain database write through another channel.
   if (body.delivery === "email") {
-    return prepareEmail({
-      subject: "LN Technologies FAQ for review",
-      from_name: "LN Technologies Community",
-      question: cleanQuestion,
-      submitted_by: cleanName || "Anonymous",
-    });
+    return emailForReview(req, cleanQuestion, cleanName || "Anonymous");
   }
 
   const sb = getSupabaseServer();
@@ -101,4 +99,31 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Moderation queue unavailable." }, { status: 503 });
   }
   return NextResponse.json({ ok: true });
+}
+
+// Same protections as the contact form: same-site only, shared daily limits,
+// and the email itself goes out through Resend to the owner inbox.
+async function emailForReview(req: Request, question: string, submittedBy: string) {
+  const noStore = { "Cache-Control": "no-store" };
+  if (!isAllowedOrigin(req.headers.get("origin"), req.url)) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403, headers: noStore });
+  }
+  const secret = rateLimitSecret();
+  if (!emailConfigured() || !secret) {
+    console.error("FAQ email is not configured (RESEND_API_KEY, CONTACT_INBOX, RATE_LIMIT_SECRET).");
+    return NextResponse.json({ error: "failed" }, { status: 503, headers: noStore });
+  }
+  const limit = await checkLimits({ ip: hashId(secret, clientIp(req)) }, getCounter(secret), Date.now());
+  if (!limit.ok) {
+    return NextResponse.json(
+      { error: "rate_limited" },
+      { status: 429, headers: { ...noStore, "Retry-After": String(limit.retryAfterSec) } },
+    );
+  }
+  const outcome = await sendFaqForReview({ question, submittedBy });
+  if (outcome === "sent") return NextResponse.json({ ok: true, emailed: true }, { headers: noStore });
+  return NextResponse.json(
+    { error: outcome === "quota" ? "busy" : "failed" },
+    { status: outcome === "quota" ? 503 : 502, headers: noStore },
+  );
 }

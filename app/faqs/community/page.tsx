@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Check, Heart, Plus, Search, Send } from "lucide-react";
 import Footer from "@/components/Footer";
-import { submitForm } from "@/lib/submit-form";
+import { submitForm, SubmitError } from "@/lib/submit-form";
 import { cn } from "@/lib/utils";
 import type { PublicFaq } from "@/lib/faqs";
 
@@ -155,7 +155,11 @@ export default function CommunityFaqsPage() {
         delivery: byEmail ? "email" : "queue",
       });
       setDone(result);
-    } catch {
+    } catch (err) {
+      if (err instanceof SubmitError && err.status === 429) {
+        setSubmitError("You’ve sent a few messages already. Please try again later, or email info@larpn.dev.");
+        return;
+      }
       if (!byEmail) setOfferEmail(true);
       setSubmitError(byEmail
         ? "We couldn’t confirm delivery. Your question is still here."
@@ -413,7 +417,7 @@ export default function CommunityFaqsPage() {
                         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between mt-6 pt-5 border-t border-white/[0.08]">
                           <p className="text-white/60 text-xs font-light tracking-wide">
                             {byEmail
-                              ? "Web3Forms will send your question and optional name to our team for review."
+                              ? "We’ll email your question and optional name to our team for review."
                               : "We review questions before publishing them."}
                           </p>
                           <button

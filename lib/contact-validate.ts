@@ -8,10 +8,16 @@ export const MAX_BODY_BYTES = 10_000;
 type Invalid = { ok: false; status: 400; error: string };
 const invalid = (error: string): Invalid => ({ ok: false, status: 400, error });
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// A bare address only: no display names, brackets, quotes, comments, lists or
+// trailing dots, so what we check is exactly what Resend will deliver to.
+const EMAIL_RE = /^[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
+
 // Mail to our own domain would loop back into the inbox, and nobody outside
 // should be able to make the site email itself.
-const OWN_DOMAIN_RE = /@(?:[^@]+\.)?larpn\.dev$/i;
+function isOwnDomain(email: string): boolean {
+  const domain = email.slice(email.lastIndexOf("@") + 1).toLowerCase();
+  return domain === "larpn.dev" || domain.endsWith(".larpn.dev");
+}
 
 export function validateContact(body: unknown): { ok: true; data: Inquiry } | Invalid {
   if (!body || typeof body !== "object" || Array.isArray(body)) return invalid("Invalid request.");
@@ -24,7 +30,7 @@ export function validateContact(body: unknown): { ok: true; data: Inquiry } | In
   const rawEmail = str(b.email);
   if (rawEmail.length > 254) return invalid("A valid email is required.");
   const email = sanitizeUserText(rawEmail, 254);
-  if (!EMAIL_RE.test(email) || OWN_DOMAIN_RE.test(email)) return invalid("A valid email is required.");
+  if (!EMAIL_RE.test(email) || isOwnDomain(email)) return invalid("A valid email is required.");
 
   const budget = sanitizeUserText(str(b.budget), 120);
   if (!(BUDGETS as readonly string[]).includes(budget)) return invalid("Budget tier is required.");

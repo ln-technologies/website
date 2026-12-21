@@ -137,8 +137,10 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong className="text-white/80">Resend</strong> —
-                  outbound email delivery used to forward contact-form
-                  submissions to our inbox.{" "}
+                  email delivery for contact-form and FAQ submissions. When
+                  you use the contact form we send you one confirmation
+                  email, and we keep a one-way hash of your IP address for
+                  up to two days to stop abuse.{" "}
                   <a
                     href="https://resend.com/legal/privacy-policy"
                     target="_blank"
