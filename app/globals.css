@@ -234,20 +234,6 @@ a[href*="spline.app"] {
   }
 }
 
-/* ─── Home menu marquee: slow infinite slide of duplicated track ────────── */
-@keyframes menu-marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-
-.menu-marquee-track {
-  animation: menu-marquee 50s linear infinite;
-}
-/* Pause on hover (also when the user hovers any card inside) */
-.menu-marquee-wrap:hover .menu-marquee-track {
-  animation-play-state: paused;
-}
-
 /* ─── Continuous orbital motion for the ToolsMotif dots ─────────────────── */
 @keyframes tool-orbit-cw {
   from { transform: rotate(0deg); }
