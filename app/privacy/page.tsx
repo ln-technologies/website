@@ -3,9 +3,9 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Privacy — LN Technologies",
+  title: "Privacy — LN TECHNOLOGIES",
   description:
-    "LN Technologies's privacy policy — what we collect, how it's used, and your rights under VCDPA, GDPR, CCPA/CPRA, and COPPA.",
+    "Privacy policy for LN TECHNOLOGIES — what we collect, how it's used, and your rights under VCDPA, GDPR, CCPA/CPRA, and COPPA.",
 };
 
 const SECTIONS = [
@@ -26,18 +26,18 @@ export default function PrivacyPage() {
     <>
       <main className="min-h-dvh bg-ink pt-32 pb-24">
         <section className="max-w-3xl mx-auto px-6 sm:px-10">
-          <p className="text-ember text-[11px] tracking-[0.3em] uppercase mb-5 font-medium">
+          <p className="page-kicker mb-5">
             ▸ Legal
           </p>
-          <h1 className="text-white text-4xl sm:text-5xl font-light tracking-tight leading-[1.05] mb-4">
+          <h1 className="page-title mb-4">
             Privacy.
           </h1>
-          <p className="text-white/40 text-sm font-light mb-10">
+          <p className="page-copy mb-10">
             Effective: 2026-05-25 · Last updated: 2026-05-25
           </p>
 
-          <p className="text-white/55 text-[15px] font-light leading-relaxed mb-12">
-            LN Technologies is a small studio. We collect as little as we can get away
+          <p className="page-copy mb-12">
+            LN TECHNOLOGIES is a small studio. We collect as little as we can get away
             with, we never sell or trade what you share, and we follow VCDPA
             (Virginia), GDPR (EEA/UK), CCPA/CPRA (California), COPPA, and
             CalOPPA. The rest of this page is the formal version.
@@ -65,7 +65,7 @@ export default function PrivacyPage() {
             </ol>
           </nav>
 
-          <div className="space-y-12 text-white/55 text-[15px] font-light leading-relaxed">
+          <div className="space-y-12 page-copy">
             <section id="info-collected">
               <h2 className="text-white text-xl font-normal mb-3">
                 1. Information we collect
@@ -277,13 +277,7 @@ export default function PrivacyPage() {
               <ul className="list-none space-y-1 pl-0">
                 <li>
                   <strong className="text-white/80">Company:</strong>{" "}
-                  <span className="text-white/45">
-                    [Official Company Name]
-                  </span>
-                </li>
-                <li>
-                  <strong className="text-white/80">Mailing address:</strong>{" "}
-                  <span className="text-white/45">[Mailing Address]</span>
+                  <span>LN TECHNOLOGIES</span>
                 </li>
                 <li>
                   <strong className="text-white/80">Email:</strong>{" "}

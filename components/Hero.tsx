@@ -63,7 +63,7 @@ export default function Hero() {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse at 20% 60%, rgba(0,0,0,0.6) 0%, transparent 50%), linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.9) 100%)",
+            "radial-gradient(ellipse at 20% 60%, rgba(0,0,0,0.6) 0%, transparent 50%), linear-gradient(to bottom, transparent 60%, #000 calc(100% - 52px))",
         }}
       />
 
@@ -73,22 +73,22 @@ export default function Hero() {
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.2, delay: 0.6, ease: "easeOut" }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-xl pointer-events-auto"
           >
-            <p className="text-ember text-[11px] font-medium tracking-[0.3em] uppercase mb-5">
+            <p className="page-kicker mb-5">
               ln — we only take positive inputs
             </p>
 
-            <h1 className="text-white text-4xl sm:text-5xl lg:text-6xl font-light leading-[1.05] tracking-tight mb-6">
+            <h1 className="page-title mb-6">
               Engineering<br />
               the future,<br />
-              <span className="italic font-light text-white/70">
+              <span className="italic">
                 line by line.
               </span>
             </h1>
 
-            <p className="text-white/50 text-sm sm:text-base font-light leading-relaxed max-w-md mb-8">
+            <p className="page-copy max-w-md mb-8">
               We design and build custom software, web apps, and SaaS products
               with the obsession of craftsmen and the precision of engineers.
             </p>
@@ -105,35 +105,15 @@ export default function Hero() {
                 />
               </Link>
               <Link
-                href="/templates"
+                href="/services"
                 className="inline-flex items-center min-h-11 px-2 text-white/70 hover:text-white text-sm font-light underline-offset-4 hover:underline transition-colors"
               >
-                Explore templates
+                Explore work
               </Link>
             </div>
           </motion.div>
         </div>
       </div>
-
-      {/* Scroll hint */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 1 }}
-        className="absolute bottom-6 right-6 sm:right-10 text-white/40 text-[10px] tracking-[0.3em] uppercase rotate-90 origin-bottom-right z-10"
-      >
-        Scroll
-      </motion.div>
-
-      {/* Safety mask: covers the bottom-right corner where Spline mounts its
-          watermark on mobile. Solid at the corner, soft fade outward. */}
-      <div
-        className="absolute bottom-0 right-0 w-[280px] h-20 z-20 pointer-events-none"
-        style={{
-          background:
-            "linear-gradient(to top left, #000 0%, #000 30%, rgba(0,0,0,0.7) 60%, transparent 100%)",
-        }}
-      />
     </section>
   );
 }

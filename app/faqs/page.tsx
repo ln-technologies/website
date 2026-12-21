@@ -166,17 +166,17 @@ export default function FaqsPage() {
         <section className="max-w-6xl mx-auto px-6 sm:px-10">
           <div className="grid gap-12 md:grid-cols-5 md:gap-16">
             <div className="md:col-span-2">
-              <p className="text-ember text-[11px] tracking-[0.3em] uppercase mb-5 font-medium">
+              <p className="page-kicker mb-5">
                 ▸ Questions
               </p>
-              <h1 className="text-white text-4xl sm:text-5xl font-light tracking-tight leading-[1.05]">
+              <h1 className="page-title">
                 FAQs.
               </h1>
-              <p className="text-white/45 text-sm font-light leading-relaxed mt-5 max-w-sm">
+              <p className="page-copy mt-5 max-w-sm">
                 Everything you might want to know about working with LN Technologies —
                 process, pricing, the team, the stack.
               </p>
-              <p className="text-white/40 text-sm font-light leading-relaxed mt-5 hidden md:block max-w-sm">
+              <p className="page-copy mt-5 hidden md:block max-w-sm">
                 Still not what you&apos;re looking for? Reach out via{" "}
                 <Link
                   href="/contact"
@@ -208,13 +208,13 @@ export default function FaqsPage() {
                 className="group mt-12 flex items-center justify-between w-full p-6 sm:p-8 rounded-2xl border border-white/[0.08] hover:border-ember/40 bg-white/[0.015] hover:bg-white/[0.03] transition-colors text-left"
               >
                 <div>
-                  <p className="text-ember text-[10px] tracking-[0.3em] uppercase mb-2 font-medium">
+                  <p className="page-kicker mb-2">
                     ▸ Community
                   </p>
                   <p className="text-white text-lg sm:text-xl font-light tracking-tight">
                     Browse and ask community questions
                   </p>
-                  <p className="text-white/40 text-sm font-light mt-1.5 max-w-md">
+                  <p className="page-copy mt-1.5 max-w-md">
                     See what others are asking, upvote helpful ones, or add your own.
                   </p>
                 </div>

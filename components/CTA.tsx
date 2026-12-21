@@ -10,8 +10,8 @@ export default function CTA() {
       </div>
 
       <div className="relative max-w-5xl mx-auto px-6 sm:px-10 text-center">
-        <p className="text-ember text-[11px] tracking-[0.3em] uppercase mb-8 font-medium">
-          ▸ 03 — Build with us
+        <p className="page-kicker mb-8">
+          ▸ Build with us
         </p>
 
         <h2 className="text-white text-4xl sm:text-6xl lg:text-7xl font-light leading-[1.05] tracking-tight mb-10">
@@ -38,7 +38,7 @@ export default function CTA() {
           />
         </Link>
 
-        <p className="mt-10 text-white/30 text-xs font-light tracking-widest uppercase">
+        <p className="mt-10 text-white/60 text-xs font-light tracking-widest uppercase">
           or write —{" "}
           <a
             href="mailto:info@larpn.dev"

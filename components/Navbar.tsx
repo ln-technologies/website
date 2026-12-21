@@ -9,8 +9,7 @@ import { cn } from "@/lib/utils";
 
 const navLinks = [
   { label: "Work", href: "/services" },
-  { label: "Templates", href: "/templates" },
-  { label: "Studio", href: "/about" },
+  { label: "Specialties", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -105,7 +104,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-10">
+        <nav className="hidden md:flex items-center gap-5 lg:gap-10">
           {navLinks.map((link) => {
             const active = isActive(pathname, link.href);
             return (

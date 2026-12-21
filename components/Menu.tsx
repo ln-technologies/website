@@ -63,7 +63,7 @@ function Card({ o }: { o: Offering }) {
         <h3 className="text-white text-lg font-light tracking-tight">
           {o.title}
         </h3>
-        <p className="text-white/45 text-sm font-light mt-1.5 leading-relaxed">
+        <p className="page-copy mt-1.5">
           {o.description}
         </p>
       </div>
@@ -87,23 +87,14 @@ export default function Menu() {
       />
 
       <div className="relative max-w-7xl mx-auto px-6 sm:px-10 mb-12 sm:mb-16">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-ember text-[11px] tracking-[0.3em] uppercase mb-5 font-medium">
-              ▸ 02 — Menu
-            </p>
-            <h2 className="text-white text-3xl sm:text-5xl font-light leading-[1.1] tracking-tight max-w-xl">
-              Services and products
-              <br />
-              <span className="italic text-white/60">on the menu.</span>
-            </h2>
-          </div>
-          <p className="hidden sm:block text-white/40 text-xs font-light max-w-[200px] text-right leading-relaxed">
-            A slow scroll.
-            <br />
-            Pick what you need.
-          </p>
-        </div>
+        <p className="page-kicker mb-5">
+          ▸ Menu
+        </p>
+        <h2 className="text-white text-3xl sm:text-5xl font-light leading-[1.1] tracking-tight max-w-xl">
+          Services and products
+          <br />
+          <span className="italic text-white/60">on the menu.</span>
+        </h2>
       </div>
 
       {/* Edge fade masks so the marquee bleeds into the page */}

@@ -11,13 +11,13 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 // Setup: copy values from Supabase project settings into .env.local, and
 // add them to Vercel project settings for production.
 
-const url = process.env.SUPABASE_URL;
-const anon = process.env.SUPABASE_ANON_KEY;
+const url = process.env.SUPABASE_URL?.trim();
+const anon = process.env.SUPABASE_ANON_KEY?.trim();
 
 let cached: SupabaseClient | null = null;
 
 export function getSupabaseServer(): SupabaseClient | null {
-  if (!url || !anon) return null;
+  if (!url || !URL.canParse(url) || !anon) return null;
   if (!cached) {
     cached = createClient(url, anon, {
       auth: { persistSession: false, autoRefreshToken: false },

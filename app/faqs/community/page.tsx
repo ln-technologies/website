@@ -4,6 +4,8 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Check, Heart, Plus, Search, Send } from "lucide-react";
+import Footer from "@/components/Footer";
+import { submitForm } from "@/lib/submit-form";
 import { cn } from "@/lib/utils";
 import type { PublicFaq } from "@/lib/faqs";
 
@@ -31,7 +33,10 @@ function writeLikedIds(set: Set<string>) {
 export default function CommunityFaqsPage() {
   const [items, setItems] = useState<PublicFaq[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [offerEmail, setOfferEmail] = useState(false);
+  const byEmail = offline || offerEmail;
   const [liked, setLiked] = useState<Set<string>>(new Set());
 
   const [query, setQuery] = useState("");
@@ -39,7 +44,8 @@ export default function CommunityFaqsPage() {
   const [question, setQuestion] = useState("");
   const [name, setName] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<"accepted" | "emailed" | null>(null);
+  const disabled = loading || submitting || question.trim().length < 8;
   const [submitError, setSubmitError] = useState<string | null>(null);
   // Hidden field that real users never fill but bots auto-populate.
   // A non-empty value is treated as a silent spam signal.
@@ -51,18 +57,19 @@ export default function CommunityFaqsPage() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/faqs", { cache: "no-store" });
+        const res = await fetch("/api/faqs", { cache: "no-store", signal: AbortSignal.timeout(9000) });
         const payload = (await res.json()) as
           | { items: PublicFaq[] }
           | { error: string };
         if (cancelled) return;
-        if (!res.ok || "error" in payload) {
-          setError("error" in payload ? payload.error : "Failed to load.");
+        if (!res.ok || !("items" in payload) || !Array.isArray(payload.items)) {
+          setOffline(true);
         } else {
+          setOffline(false);
           setItems(payload.items);
         }
       } catch {
-        if (!cancelled) setError("Network error.");
+        if (!cancelled) setOffline(true);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -70,7 +77,7 @@ export default function CommunityFaqsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [retry]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -117,14 +124,7 @@ export default function CommunityFaqsPage() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
 
-    // Honeypot — bots fill any field they see; silently swallow as success
-    // so they don't learn to retry.
-    if (honeypotRef.current?.value) {
-      setDone(true);
-      setQuestion("");
-      setName("");
-      return;
-    }
+    if (loading || submitting) return;
 
     // Per-browser cooldown so a flood from one tab is throttled even before
     // hitting the DB length checks.
@@ -147,35 +147,28 @@ export default function CommunityFaqsPage() {
     }
     setSubmitting(true);
     setSubmitError(null);
-    let errorMsg: string | null = null;
     try {
-      const res = await fetch("/api/faqs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          question,
-          submitted_by: name,
-          honeypot: honeypotRef.current?.value ?? "",
-        }),
+      const result = await submitForm("/api/faqs", {
+        question,
+        submitted_by: name,
+        honeypot: honeypotRef.current?.value ?? "",
+        delivery: byEmail ? "email" : "queue",
       });
-      const payload = (await res.json().catch(() => ({}))) as {
-        error?: string;
-      };
-      if (!res.ok) errorMsg = payload.error ?? "Submission failed.";
+      setDone(result);
     } catch {
-      errorMsg = "Network error.";
-    }
-    setSubmitting(false);
-    if (errorMsg) {
-      setSubmitError(errorMsg);
+      if (!byEmail) setOfferEmail(true);
+      setSubmitError(byEmail
+        ? "We couldn’t confirm delivery. Your question is still here."
+        : "We couldn’t confirm submission. You can email your question for review.");
       return;
+    } finally {
+      setSubmitting(false);
     }
     try {
       localStorage.setItem(COOLDOWN_KEY, String(Date.now()));
     } catch {
       /* ignore */
     }
-    setDone(true);
     setQuestion("");
     setName("");
   }
@@ -197,31 +190,33 @@ export default function CommunityFaqsPage() {
           </Link>
 
           {/* Header */}
-          <p className="text-ember text-[11px] tracking-[0.3em] uppercase mb-5 font-medium">
+          <p className="page-kicker mb-5">
             ▸ Community
           </p>
-          <h1 className="text-white text-4xl sm:text-5xl font-light tracking-tight leading-[1.05] mb-4">
+          <h1 className="page-title mb-4">
             Asked by the community.
           </h1>
-          <p className="text-white/40 text-sm font-light leading-relaxed max-w-lg">
+          <p className="page-copy max-w-lg">
             Real questions from real visitors. Helpful ones float to the top —
             tap the heart to vote.
           </p>
 
           {/* Search */}
-          <div className="mt-12 relative">
-            <Search
-              size={15}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30"
-            />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search questions…"
-              className="w-full bg-white/[0.025] border border-white/10 rounded-full pl-11 pr-5 py-3 text-white text-sm font-light placeholder:text-white/30 focus:border-ember focus:outline-none transition-colors"
-            />
-          </div>
+          {!offline && !loading && items.length > 0 && (
+            <div className="mt-12 relative">
+              <Search
+                size={15}
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30"
+              />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search questions…"
+                className="w-full bg-white/[0.025] border border-white/10 rounded-full pl-11 pr-5 py-3 text-white text-sm font-light placeholder:text-white/30 focus:border-ember focus:outline-none transition-colors"
+              />
+            </div>
+          )}
 
           {/* List */}
           <div className="mt-10">
@@ -229,12 +224,23 @@ export default function CommunityFaqsPage() {
               <p className="text-white/25 text-xs tracking-[0.25em] uppercase">
                 Loading…
               </p>
-            ) : error ? (
-              <p className="text-white/30 text-sm font-light">
-                Community questions unavailable — {error}
-              </p>
+            ) : offline ? (
+              <div role="status" className="border-y border-white/10 py-5 text-sm font-light text-white/65">
+                Community questions are temporarily unavailable. You can still email a question for review.{" "}
+                <button
+                  type="button"
+                  className="text-ember hover:underline"
+                  disabled={submitting}
+                  onClick={() => {
+                    setLoading(true);
+                    setRetry((count) => count + 1);
+                  }}
+                >
+                  Retry
+                </button>
+              </div>
             ) : filtered.length === 0 ? (
-              <p className="text-white/30 text-sm font-light">
+              <p className="page-copy">
                 {query
                   ? "No questions match that search."
                   : "No community questions yet. Be the first to ask one below."}
@@ -253,7 +259,7 @@ export default function CommunityFaqsPage() {
                           {q.question}
                         </p>
                         {q.answer && (
-                          <p className="mt-2 text-white/45 text-sm font-light leading-relaxed">
+                          <p className="mt-2 page-copy">
                             {q.answer}
                           </p>
                         )}
@@ -295,7 +301,7 @@ export default function CommunityFaqsPage() {
               type="button"
               onClick={() => {
                 setAskOpen((o) => !o);
-                setDone(false);
+                setDone(null);
                 setSubmitError(null);
               }}
               className={cn(
@@ -324,15 +330,17 @@ export default function CommunityFaqsPage() {
                 >
                   <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 sm:p-7">
                     {done ? (
-                      <div className="py-6 text-center">
+                      <div role="status" className="py-6 text-center">
                         <div className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-ember/10 border border-ember/30 mb-4">
                           <Check size={18} className="text-ember" strokeWidth={2} />
                         </div>
                         <p className="text-white text-base font-light">
-                          Thanks — your question is in the moderation queue.
+                          {done === "emailed"
+                            ? "Your question was emailed for review."
+                            : "Your question is in the moderation queue."}
                         </p>
                         <p className="text-white/40 text-xs font-light mt-2">
-                          Approved questions appear in the list above.
+                          We review every question before publishing it.
                         </p>
                       </div>
                     ) : (
@@ -362,51 +370,63 @@ export default function CommunityFaqsPage() {
                           </label>
                         </div>
 
-                        <label className="block text-white/40 text-[10px] tracking-[0.3em] uppercase mb-2">
+                        <label htmlFor="faq-question" className="block text-white/60 text-[10px] tracking-[0.3em] uppercase mb-2">
                           Your question
                         </label>
                         <textarea
+                          id="faq-question"
                           value={question}
                           onChange={(e) => setQuestion(e.target.value)}
                           rows={3}
                           maxLength={400}
                           placeholder="e.g. Do you build mobile apps too?"
-                          className="w-full bg-black/40 border border-white/10 rounded-xl p-4 text-white text-sm font-light leading-relaxed placeholder:text-white/25 focus:border-ember focus:outline-none transition-colors resize-none"
+                          className="w-full bg-black/40 border border-white/10 rounded-xl p-4 text-white text-base sm:text-sm font-light leading-relaxed placeholder:text-white/25 focus:border-ember focus:outline-none transition-colors resize-none"
                         />
 
-                        <label className="block text-white/40 text-[10px] tracking-[0.3em] uppercase mt-5 mb-2">
+                        <label htmlFor="faq-name" className="block text-white/60 text-[10px] tracking-[0.3em] uppercase mt-5 mb-2">
                           Name (optional)
                         </label>
                         <input
                           type="text"
+                          id="faq-name"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           maxLength={60}
                           placeholder="how should we credit you?"
-                          className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white text-sm font-light placeholder:text-white/25 focus:border-ember focus:outline-none transition-colors"
+                          className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white text-base sm:text-sm font-light placeholder:text-white/25 focus:border-ember focus:outline-none transition-colors"
                         />
 
                         {submitError && (
-                          <p className="text-ember text-xs font-light mt-3">
-                            {submitError}
+                          <p role="alert" className="text-ember text-sm font-light mt-3">
+                            {submitError}{" "}
+                            {byEmail && (
+                              <a
+                                className="underline underline-offset-4"
+                                href={`mailto:info@larpn.dev?subject=Community%20question&body=${encodeURIComponent([question, name].join("\n"))}`}
+                              >
+                                Open in your email app
+                              </a>
+                            )}
                           </p>
                         )}
 
-                        <div className="flex items-center justify-between mt-6 pt-5 border-t border-white/[0.08]">
-                          <p className="text-white/30 text-[11px] font-light tracking-wide">
-                            Moderated · won&apos;t appear until approved
+                        <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between mt-6 pt-5 border-t border-white/[0.08]">
+                          <p className="text-white/60 text-xs font-light tracking-wide">
+                            {byEmail
+                              ? "Web3Forms will send your question and optional name to our team for review."
+                              : "We review questions before publishing them."}
                           </p>
                           <button
                             type="submit"
-                            disabled={submitting || question.trim().length < 8}
+                            disabled={disabled}
                             className={cn(
-                              "inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-medium tracking-wide transition-colors",
-                              submitting || question.trim().length < 8
+                              "inline-flex shrink-0 items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium tracking-wide transition-colors",
+                              disabled
                                 ? "bg-white/10 text-white/30 cursor-not-allowed"
                                 : "bg-white text-black hover:bg-ember hover:text-white"
                             )}
                           >
-                            {submitting ? "Sending…" : "Submit"}
+                            {submitting ? "Sending…" : byEmail ? "Email for review" : "Submit"}
                             <Send size={12} />
                           </button>
                         </div>
@@ -419,6 +439,7 @@ export default function CommunityFaqsPage() {
           </div>
         </section>
       </main>
+      <Footer />
     </>
   );
 }

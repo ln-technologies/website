@@ -35,15 +35,9 @@ export default function LoadingScreen() {
       aria-hidden={fadingOut}
     >
       <LogoLoader />
-      <div className="flex flex-col items-center gap-2">
-        <p className="text-white/40 text-[10px] tracking-[0.25em] font-light">
-          <span className="text-white">LN Technologies</span>
-          <span className="text-ember">.</span>
-        </p>
-        <p className="text-white/30 text-[10px] tracking-[0.3em] font-light">
-          ln(1) = 0
-        </p>
-      </div>
+      <p className="text-white text-[10px] tracking-[0.25em] font-light">
+        LN Technologies<span className="text-ember">.</span>
+      </p>
     </div>
   );
 }

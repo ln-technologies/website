@@ -4,6 +4,7 @@ import { FormEvent, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Check, ChevronDown, Plus, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { submitForm } from "@/lib/submit-form";
 import { sanitizeUserText } from "@/lib/sanitize";
 
 const BUDGETS = [
@@ -14,9 +15,6 @@ const BUDGETS = [
   "a custom arrangement",
 ];
 
-// Submissions hit our own server-side handler, which forwards to email
-// via Web3Forms. See app/api/contact/route.ts.
-const CONTACT_ENDPOINT = "/api/contact";
 const FALLBACK_MAILTO = "info@larpn.dev";
 
 // ─── Inline underline input that grows with content ────────────────────────
@@ -41,13 +39,14 @@ function InlineInput({
   return (
     <input
       type={type}
+      aria-label={type === "email" ? "Email address" : "Your name"}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       required={required}
       maxLength={maxLength}
       style={{ width: `${displayLen + 1.5}ch` }}
-      className="bg-transparent border-b border-white/25 hover:border-white/50 focus:border-ember outline-none text-white font-normal px-1 pb-0.5 placeholder:text-white/30 transition-colors"
+      className="max-w-full bg-transparent border-b border-white/25 hover:border-white/50 focus:border-ember outline-none text-white font-normal px-1 pb-0.5 placeholder:text-white/30 transition-colors"
     />
   );
 }
@@ -61,58 +60,22 @@ function BudgetSelect({
   value: string | null;
   onChange: (v: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
-
   return (
-    <span className="relative inline-block">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
+    <span className="relative inline-flex max-w-full items-center">
+      <select
+        aria-label="Budget"
+        value={value ?? ""}
+        required
+        onChange={(e) => onChange(e.target.value)}
         className={cn(
-          "inline-flex items-center gap-1.5 bg-transparent border-b border-white/25 hover:border-white/50 outline-none px-1 pb-0.5 transition-colors",
-          value ? "text-white" : "text-white/30",
-          open && "border-ember"
+          "cursor-pointer appearance-none bg-transparent border-b border-white/25 hover:border-white/50 focus:border-ember outline-none pl-1 pr-6 pb-0.5 transition-colors [field-sizing:content] max-w-full",
+          value ? "text-white" : "text-white/55"
         )}
       >
-        {value || "pick a tier"}
-        <ChevronDown
-          size={14}
-          className={cn(
-            "transition-transform",
-            open && "rotate-180 text-ember"
-          )}
-        />
-      </button>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -6, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.96 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className="absolute top-full left-0 mt-2 min-w-[200px] bg-black border border-white/15 rounded-lg overflow-hidden z-30 shadow-2xl shadow-black/80"
-          >
-            {BUDGETS.map((b) => (
-              <button
-                key={b}
-                type="button"
-                onClick={() => {
-                  onChange(b);
-                  setOpen(false);
-                }}
-                className={cn(
-                  "flex items-center justify-between w-full text-left px-4 py-2.5 text-sm font-light hover:bg-white/[0.04] hover:text-ember transition-colors",
-                  value === b ? "text-ember" : "text-white/80"
-                )}
-              >
-                {b}
-                {value === b && <Check size={14} />}
-              </button>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <option value="" disabled>pick a tier</option>
+        {BUDGETS.map((tier) => <option key={tier} value={tier}>{tier}</option>)}
+      </select>
+      <ChevronDown size={14} className="absolute right-1 pointer-events-none text-ember" />
     </span>
   );
 }
@@ -131,11 +94,11 @@ export default function ContactForm() {
   // Honeypot — hidden field bots auto-fill but humans never touch.
   const honeypotRef = useRef<HTMLInputElement>(null);
 
-  const ready = name.trim() && email.trim() && budget && !submitting;
+  const ready = name.trim().length >= 2 && email.trim() && budget && !submitting;
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!ready) return;
+    if (!ready || !budget) return;
 
     const cleanName = sanitizeUserText(name, 120);
     const cleanEmail = sanitizeUserText(email, 120);
@@ -144,64 +107,56 @@ export default function ContactForm() {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch(CONTACT_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          name: cleanName,
-          email: cleanEmail,
-          budget,
-          note: cleanNote,
-          honeypot: honeypotRef.current?.value ?? "",
-        }),
+      await submitForm("/api/contact", {
+        name: cleanName,
+        email: cleanEmail,
+        budget,
+        note: cleanNote,
+        honeypot: honeypotRef.current?.value ?? "",
       });
-      const data: { ok?: boolean; error?: string } = await res
-        .json()
-        .catch(() => ({}));
-      if (!res.ok || data.ok !== true) {
-        throw new Error(data.error || `Send failed (${res.status})`);
-      }
       setSent(true);
-    } catch (err) {
-      setError(
-        err instanceof Error && err.message
-          ? `${err.message} Email ${FALLBACK_MAILTO} directly while we look at this.`
-          : `Couldn't send — try emailing ${FALLBACK_MAILTO} directly.`,
-      );
+    } catch {
+      setError("We couldn’t confirm delivery. Your message is still here.");
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <motion.div
-      // floating entry — slide up, fade, gentle scale
-      initial={{ opacity: 0, y: 60, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 30, scale: 0.98 }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className="w-full max-w-3xl mx-auto mt-10"
-    >
-      <div className="relative bg-ink-soft/80 backdrop-blur-sm border border-white/10 rounded-3xl p-8 sm:p-14 overflow-hidden">
+    <div className="w-full max-w-3xl mx-auto pt-10">
+      <div className="relative bg-ink-soft/80 backdrop-blur-sm border border-white/10 rounded-3xl p-6 sm:p-14 overflow-hidden">
         {/* soft ember accent in the corner of the card */}
         <div
           className="absolute -top-20 -right-20 w-64 h-64 rounded-full pointer-events-none"
           style={{ background: "radial-gradient(circle, rgba(255,107,26,0.08), transparent 70%)" }}
         />
 
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false} mode="popLayout">
           {sent ? (
-            <SentCard key="sent" name={name} />
+            <div key="sent" role="status" className="text-center">
+              <SentCard name={name} />
+              <button
+                type="button"
+                className="text-sm text-ember hover:underline"
+                onClick={() => {
+                  setName("");
+                  setEmail("");
+                  setBudget(null);
+                  setNote("");
+                  setShowNote(false);
+                  setSent(false);
+                }}
+              >
+                Send another message
+              </button>
+            </div>
           ) : (
             <motion.form
               key="form"
               onSubmit={handleSubmit}
               initial={{ opacity: 1 }}
               exit={{ opacity: 0, scale: 0.97, y: -8 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
               className="relative"
             >
               {/* Honeypot — visually hidden, off-tab-order, screen-reader hidden */}
@@ -228,16 +183,12 @@ export default function ContactForm() {
                 </label>
               </div>
 
-              <p className="text-ember text-[11px] tracking-[0.3em] uppercase font-medium mb-10">
+              <p className="page-kicker mb-10">
                 ▸ A short message
               </p>
 
               <div className="text-white text-lg sm:text-2xl font-light leading-[2.2] tracking-tight">
-                <motion.span
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15, duration: 0.5 }}
-                >
+                <span>
                   Hi LN Technologies, I&apos;m{" "}
                   <InlineInput
                     value={name}
@@ -252,26 +203,16 @@ export default function ContactForm() {
                     type="email"
                   />
                   .
-                </motion.span>
+                </span>
                 <br />
-                <motion.span
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.35, duration: 0.5 }}
-                  className="inline-block mt-2"
-                >
+                <span className="inline-block max-w-full mt-2">
                   I&apos;m looking for{" "}
                   <BudgetSelect value={budget} onChange={setBudget} />.
-                </motion.span>
+                </span>
               </div>
 
               {/* Optional notes — only revealed on request */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.55, duration: 0.5 }}
-                className="mt-12"
-              >
+              <div className="mt-10">
                 <button
                   type="button"
                   onClick={() => setShowNote((s) => !s)}
@@ -300,10 +241,7 @@ export default function ContactForm() {
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                         rows={4}
-                        // Defensive client-side cap — once this form actually
-                        // submits anywhere, the receiving endpoint should
-                        // re-validate, but capping here stops UI freezes from
-                        // pasted multi-MB payloads.
+                        aria-label="Project notes"
                         maxLength={2000}
                         placeholder="Tell us about your project, timeline, what success looks like — anything we should know."
                         className="w-full bg-black/40 border border-white/10 rounded-xl p-4 text-white text-base sm:text-sm font-light leading-relaxed placeholder:text-white/30 focus:border-ember focus:outline-none transition-colors resize-none"
@@ -311,18 +249,21 @@ export default function ContactForm() {
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </motion.div>
+              </div>
 
               {error && (
-                <p className="mt-8 text-ember text-xs font-light leading-relaxed">
-                  {error}
+                <p role="alert" className="mt-8 text-ember text-sm font-light leading-relaxed">
+                  {error}{" "}
+                  <a className="underline underline-offset-4" href={`mailto:${FALLBACK_MAILTO}?subject=Project%20inquiry&body=${encodeURIComponent([name, email, budget, note].join("\n"))}`}>
+                    Open in your email app
+                  </a>
                 </p>
               )}
 
               {/* Submit row */}
               <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <p className="text-white/30 text-xs font-light tracking-wide">
-                  Response within 24 hours · no auto-replies
+                <p className="text-white/60 text-xs font-light tracking-wide">
+                  Sent via Web3Forms · reply within 24 hours
                 </p>
                 <button
                   type="submit"
@@ -349,7 +290,7 @@ export default function ContactForm() {
           )}
         </AnimatePresence>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -366,13 +307,13 @@ function SentCard({ name }: { name: string }) {
       <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-ember/10 border border-ember/30 mb-6">
         <Check size={22} className="text-ember" strokeWidth={2} />
       </div>
-      <p className="text-ember text-[11px] tracking-[0.3em] uppercase font-medium mb-3">
+      <p className="page-kicker mb-3">
         ▸ Message sent
       </p>
       <h3 className="text-white text-3xl font-light tracking-tight mb-3">
         Thanks{name ? `, ${name.split(" ")[0]}` : ""}.
       </h3>
-      <p className="text-white/50 text-sm font-light max-w-sm mx-auto leading-relaxed">
+      <p className="page-copy max-w-sm mx-auto">
         We&apos;ve got your message. Expect to hear from us within 24 hours — no
         templates, just a real reply.
       </p>

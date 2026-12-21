@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AnimatePresence } from "framer-motion";
 import { ArrowUpRight, MapPin, Plus, HelpCircle } from "lucide-react";
 import ContactForm from "@/components/ContactForm";
 import SocialsStrip from "@/components/Socials";
@@ -17,13 +16,13 @@ export default function ContactPage() {
         <div className="max-w-4xl mx-auto px-6 sm:px-10">
           {/* header */}
           <div className="text-center">
-            <p className="text-ember text-[11px] tracking-[0.3em] uppercase mb-5 font-medium">
+            <p className="page-kicker mb-5">
               ▸ Get in touch
             </p>
-            <h1 className="text-white text-5xl sm:text-6xl font-light tracking-tight mb-5">
+            <h1 className="page-title mb-5">
               Let&apos;s talk.
             </h1>
-            <p className="text-white/50 text-sm font-light max-w-md mx-auto leading-relaxed mb-10">
+            <p className="page-copy max-w-md mx-auto mb-10">
               Tell us about your project. We&apos;ll get back within 24 hours
               with an honest read on what it would take.
             </p>
@@ -51,12 +50,15 @@ export default function ContactPage() {
                 />
               </a>
               <button
+                type="button"
+                aria-expanded={showForm}
+                aria-controls="contact-form"
                 onClick={() => setShowForm((s) => !s)}
                 className={cn(
-                  "group inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium transition-all",
+                  "group inline-flex justify-center min-w-44 items-center gap-2 px-6 py-3 rounded-full border text-sm font-medium transition-colors",
                   showForm
                     ? "bg-white/5 border border-white/15 text-white/70 hover:text-white"
-                    : "bg-white text-black hover:bg-ember hover:text-white"
+                    : "bg-white border-transparent text-black hover:bg-ember hover:text-white"
                 )}
               >
                 {showForm ? "Close form" : "Send a message"}
@@ -71,8 +73,15 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Form floats in / out */}
-          <AnimatePresence>{showForm && <ContactForm />}</AnimatePresence>
+          <div
+            id="contact-form"
+            inert={!showForm}
+            className={cn("contact-reveal", showForm && "is-open")}
+          >
+            <div className="min-h-0 overflow-hidden">
+              <ContactForm />
+            </div>
+          </div>
 
           {/* Mini section — socials, location, FAQ. Replaces the footer on this page. */}
           <div className="mt-24 pt-12 border-t border-white/[0.08]">

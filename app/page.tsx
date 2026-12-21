@@ -1,5 +1,5 @@
 import Hero from "@/components/Hero";
-import Services from "@/components/Services";
+import SelectedWork from "@/components/SelectedWork";
 import Menu from "@/components/Menu";
 import CTA from "@/components/CTA";
 import Footer from "@/components/Footer";
@@ -9,7 +9,7 @@ export default function Home() {
     <>
       <main>
         <Hero />
-        <Services />
+        <SelectedWork />
         <Menu />
         <CTA />
       </main>

@@ -4,11 +4,10 @@ import { cn } from "@/lib/utils";
 
 const cols = [
   {
-    label: "Studio",
+    label: "Explore",
     items: [
-      { label: "About", href: "/about" },
-      { label: "Services", href: "/services" },
-      { label: "Templates", href: "/templates" },
+      { label: "Specialties", href: "/about" },
+      { label: "Work", href: "/services" },
       { label: "FAQs", href: "/faqs" },
     ],
   },
@@ -26,7 +25,7 @@ export default function Footer({
   showWordmark = false,
   mobileSlim = false,
 }: {
-  /** Render the oversized ln watermark below the footer. Used only on home. */
+  /** Show the oversized LN TECH behind the footer content on home. */
   showWordmark?: boolean;
   /** Below md, collapse to just the © + Privacy/Terms row. Used on /about. */
   mobileSlim?: boolean;
@@ -41,7 +40,15 @@ export default function Footer({
         paddingBottom: "max(2.5rem, env(safe-area-inset-bottom))",
       }}
     >
-      <div className="max-w-7xl mx-auto px-6 sm:px-10">
+      {showWordmark && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 grid place-items-center overflow-hidden pointer-events-none select-none text-white/[0.055] text-[34vw] sm:text-[min(23vw,21rem)] font-light leading-[0.9] tracking-tighter text-center"
+        >
+          <span>LN TECH</span>
+        </div>
+      )}
+      <div className="relative max-w-7xl mx-auto px-6 sm:px-10">
         {/* top row */}
         <div
           className={cn(
@@ -52,12 +59,12 @@ export default function Footer({
           {/* wordmark + tagline + socials */}
           <div className="sm:col-span-6">
             <Link href="/" className="inline-block mb-6">
-              <span className="text-white font-medium text-sm tracking-[0.25em]">
-                ln
+              <span className="text-white font-medium text-sm tracking-[0.15em]">
+                LN TECHNOLOGIES
               </span>
               <span className="ml-0.5 text-ember">.</span>
             </Link>
-            <p className="text-white/40 text-sm font-light leading-relaxed max-w-sm mb-7">
+            <p className="page-copy max-w-sm mb-7">
               We turn products into sums. Custom software, web apps, and refined
               interfaces for ambitious teams.
             </p>
@@ -90,8 +97,8 @@ export default function Footer({
         {/* bottom row */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-10">
           <div className="flex items-center gap-5 flex-wrap">
-            <p className="text-white/30 text-xs font-light tracking-wider">
-              © 2026 LN Technologies — All rights reserved.
+            <p className="text-white/60 text-xs font-light tracking-wider">
+              © 2026 LN TECHNOLOGIES — All rights reserved.
             </p>
             <span className="hidden sm:inline text-white/15">·</span>
             <Link
@@ -118,15 +125,6 @@ export default function Footer({
           </p>
         </div>
       </div>
-
-      {/* oversized wordmark — home page only */}
-      {showWordmark && (
-        <div className="overflow-hidden mt-12 pointer-events-none select-none">
-          <p className="text-white/[0.04] text-[20vw] font-light leading-none text-center tracking-tighter">
-            ln
-          </p>
-        </div>
-      )}
     </footer>
   );
 }

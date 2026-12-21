@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseServer, type FaqQuestion } from "@/lib/supabase.server";
 import { sanitizeUserText } from "@/lib/sanitize";
+import { prepareEmail } from "@/lib/form-delivery.server";
 import type { PublicFaq } from "@/lib/faqs";
 
 // Route Handler runs on the server. The browser never talks to Supabase
@@ -34,9 +35,10 @@ export async function GET() {
     .eq("status", "approved")
     .order("like_count", { ascending: false })
     .order("created_at", { ascending: false })
-    .limit(200);
+    .limit(200)
+    .abortSignal(AbortSignal.timeout(6000));
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: "Community questions are unavailable." }, { status: 503 });
   }
   const items = (data ?? []).map((r) => toPublic(r as FaqQuestion));
   return NextResponse.json({ items });
@@ -46,12 +48,13 @@ type SubmitBody = {
   question?: unknown;
   submitted_by?: unknown;
   honeypot?: unknown;
+  delivery?: unknown;
 };
 
 export async function POST(req: Request) {
   let body: SubmitBody;
   try {
-    body = (await req.json()) as SubmitBody;
+    body = (await req.json()) ?? {};
   } catch {
     return NextResponse.json({ error: "Invalid JSON." }, { status: 400 });
   }
@@ -73,22 +76,29 @@ export async function POST(req: Request) {
     );
   }
 
-  const sb = getSupabaseServer();
-  if (!sb) {
-    return NextResponse.json(
-      { error: "Submissions are temporarily offline." },
-      { status: 503 },
-    );
+  // When the feed is offline, visitors can explicitly email a moderator.
+  // Never silently retry an uncertain database write through another channel.
+  if (body.delivery === "email") {
+    return prepareEmail({
+      subject: "LN Technologies FAQ for review",
+      from_name: "LN Technologies Community",
+      question: cleanQuestion,
+      submitted_by: cleanName || "Anonymous",
+    });
   }
 
+  const sb = getSupabaseServer();
+  if (!sb) {
+    return NextResponse.json({ error: "Moderation queue unavailable." }, { status: 503 });
+  }
   const { error } = await sb.from("faq_questions").insert({
     question: cleanQuestion,
     submitted_by: cleanName || null,
     status: "pending",
     category: "user-submitted",
-  });
+  }).abortSignal(AbortSignal.timeout(7000));
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: "Moderation queue unavailable." }, { status: 503 });
   }
   return NextResponse.json({ ok: true });
 }

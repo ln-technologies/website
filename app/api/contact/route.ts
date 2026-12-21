@@ -1,11 +1,9 @@
 import { NextResponse } from "next/server";
+import { prepareEmail } from "@/lib/form-delivery.server";
 import { sanitizeUserText } from "@/lib/sanitize";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
-const CONTACT_DESTINATION = "info@larpn.dev";
 
 type ContactBody = {
   name?: unknown;
@@ -22,7 +20,7 @@ function isValidEmail(value: string): boolean {
 export async function POST(req: Request) {
   let body: ContactBody;
   try {
-    body = (await req.json()) as ContactBody;
+    body = (await req.json()) ?? {};
   } catch {
     return NextResponse.json({ error: "Invalid JSON." }, { status: 400 });
   }
@@ -42,7 +40,7 @@ export async function POST(req: Request) {
   const budget = sanitizeUserText(rawBudget, 120);
   const note = sanitizeUserText(rawNote, 2000);
 
-  if (!name || name.length < 2) {
+  if (name.length < 2 || /[\r\n]/.test(name)) {
     return NextResponse.json({ error: "Name is required." }, { status: 400 });
   }
   if (!email || !isValidEmail(email)) {
@@ -58,24 +56,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const accessKey = process.env.WEB3FORMS_ACCESS_KEY;
-  if (!accessKey) {
-    return NextResponse.json(
-      {
-        error:
-          "Email service is offline — please reach me directly at " +
-          CONTACT_DESTINATION +
-          ".",
-      },
-      { status: 503 },
-    );
-  }
-
-  // Web3Forms accepts a flat JSON payload; the keys other than
-  // `access_key`, `from_name`, `subject`, `replyto`, `botcheck` show
-  // up as labelled fields in the emailed summary.
-  const payload = {
-    access_key: accessKey,
+  return prepareEmail({
     from_name: "LN Technologies Contact",
     subject: `LN Technologies inquiry from ${name}`,
     replyto: email,
@@ -83,31 +64,5 @@ export async function POST(req: Request) {
     email,
     budget,
     notes: note || "(none)",
-  };
-
-  try {
-    const res = await fetch(WEB3FORMS_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-    const data: { success?: boolean; message?: string } = await res
-      .json()
-      .catch(() => ({}));
-
-    if (!res.ok || data.success !== true) {
-      return NextResponse.json(
-        { error: data.message || `Send failed (${res.status})` },
-        { status: 502 },
-      );
-    }
-    return NextResponse.json({ ok: true });
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Unexpected send error.";
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
+  });
 }

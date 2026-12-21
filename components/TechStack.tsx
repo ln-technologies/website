@@ -121,13 +121,13 @@ export default function TechStack({
     <section className="bg-ink border-t border-white/5">
       {showHeader && (
         <div className="max-w-7xl mx-auto px-6 sm:px-10 pt-20 pb-6 text-center">
-          <p className="text-ember text-[11px] tracking-[0.3em] uppercase mb-4 font-medium">
+          <p className="page-kicker mb-4">
             ▸ Built with
           </p>
           <h2 className="text-white text-3xl sm:text-4xl font-light tracking-tight">
             The tools we trust.
           </h2>
-          <p className="text-white/40 text-sm font-light max-w-md mx-auto mt-4 leading-relaxed">
+          <p className="page-copy max-w-md mx-auto mt-4">
             A working slice of the languages, frameworks, and platforms we reach
             for — picked by fit, never by fashion.
           </p>
@@ -136,7 +136,7 @@ export default function TechStack({
 
       {!showHeader && (
         <div className="max-w-7xl mx-auto px-6 sm:px-10 pt-10 pb-2 text-center">
-          <p className="text-ember text-[10px] tracking-[0.35em] uppercase font-medium mb-2">
+          <p className="page-kicker mb-2">
             ▸ Familiar with
           </p>
           <p className="text-white/40 text-xs font-light tracking-wide">

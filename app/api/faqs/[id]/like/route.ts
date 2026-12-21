@@ -25,10 +25,11 @@ export async function POST(
 
   // SECURITY DEFINER RPC defined in supabase/schema.sql — only mutates
   // already-approved rows, so it can't be used to bump pending ones live.
-  const { data, error } = await sb.rpc("increment_faq_like", { qid: id });
+  const { data, error } = await sb.rpc("increment_faq_like", { qid: id })
+    .abortSignal(AbortSignal.timeout(6000));
   if (error || typeof data !== "number" || data < 0) {
     return NextResponse.json(
-      { error: error?.message ?? "Like failed." },
+      { error: "Like failed." },
       { status: 500 },
     );
   }
