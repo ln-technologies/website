@@ -4,25 +4,19 @@ import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import SpecialtyShell from "../SpecialtyShell";
 import { SPECIALTIES } from "../data";
-import PrivacyScrubber from "./PrivacyScrubber";
 import ScraperScript from "./ScraperScript";
 import AutomationGraph from "./AutomationGraph";
 
 const TOOLS = [
   {
-    id: "scrub",
-    label: "Privacy scrubber",
-    desc: "Hides emails, phone numbers, card numbers and addresses before you share a document. Edit the text and watch it update.",
+    id: "flow",
+    label: "Automations",
+    desc: "One button that cleans up your social accounts. Drag the steps around and zoom in for a closer look.",
   },
   {
     id: "script",
     label: "Scripts",
     desc: "A scraper that turns a public feed into a clean spreadsheet. Watch it write itself.",
-  },
-  {
-    id: "flow",
-    label: "Automations",
-    desc: "One button that cleans up your social accounts. Drag the steps around.",
   },
 ] as const;
 type ToolId = (typeof TOOLS)[number]["id"];
@@ -38,7 +32,7 @@ const ALSO_BUILT = [
 ];
 
 export default function CustomSoftwareSpecialty({ onNext }: { onNext: (e: React.MouseEvent<HTMLElement>) => void }) {
-  const [tool, setTool] = useState<ToolId>("scrub");
+  const [tool, setTool] = useState<ToolId>("flow");
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Arrow keys move between tabs, as in any tab strip.
@@ -88,9 +82,8 @@ export default function CustomSoftwareSpecialty({ onNext }: { onNext: (e: React.
         </div>
       </div>
       <div role="tabpanel" id={`tool-panel-${tool}`} aria-labelledby={`tool-tab-${tool}`}>
-        {tool === "scrub" && <PrivacyScrubber />}
-        {tool === "script" && <ScraperScript />}
         {tool === "flow" && <AutomationGraph />}
+        {tool === "script" && <ScraperScript />}
       </div>
     </div>
   );

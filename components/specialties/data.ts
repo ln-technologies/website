@@ -38,7 +38,7 @@ export const SPECIALTIES: readonly Specialty[] = [
     name: "Custom software",
     short: "Custom",
     sentence:
-      "Scripts, privacy tools, bots: whatever the job needs. These ones run right here in your browser.",
+      "Automations, scripts, bots: whatever the job needs. These ones run right here in your browser.",
   },
 ];
 
