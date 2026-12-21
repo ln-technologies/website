@@ -75,6 +75,12 @@ export function withFallback(
   };
 }
 
+/** Stores every counter under an HMAC of its name, so nobody without the
+ *  secret can guess a key (e.g. the site-wide one) and pre-fill it. */
+export function keyedCounter(secret: string, inner: Counter): Counter {
+  return (key, ttlSec) => inner(hashId(secret, key), ttlSec);
+}
+
 /** Keyed one-way hash, so IPs and email addresses are never stored as-is. */
 export function hashId(secret: string, value: string): string {
   return createHmac("sha256", secret).update(value.trim().toLowerCase()).digest("hex");

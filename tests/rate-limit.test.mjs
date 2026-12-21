@@ -96,3 +96,15 @@ test("withFallback uses the backup counter when the main store fails", async () 
   assert.equal(await healthy("k", 60), 7);
   assert.equal(warnings.length, 2);
 });
+
+test("keyedCounter hides every counter name behind the secret", async () => {
+  const { keyedCounter } = await import("../lib/rate-limit.ts");
+  const seen = [];
+  const inner = async (key, ttl) => { seen.push([key, ttl]); return 1; };
+  const c = keyedCounter("s", inner);
+  await c("siteday:all:20808", 86400);
+  assert.match(seen[0][0], /^[0-9a-f]{64}$/);
+  assert.ok(!seen[0][0].includes("siteday"));
+  assert.equal(seen[0][1], 86400);
+  assert.equal(seen[0][0], hashId("s", "siteday:all:20808"));
+});

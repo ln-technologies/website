@@ -1,7 +1,8 @@
 -- Shared rate-limit counters for the contact and FAQ email forms.
 -- The table is locked (RLS on, no policies, no grants): the site can only
 -- touch it through hit_rate_limit(), which adds one and returns the count.
--- Keys hold hashed IDs only (HMAC of IP / email), never raw values.
+-- Keys are HMAC-SHA256 hex digests made with the server-only RATE_LIMIT_SECRET:
+-- callers holding only the publishable key cannot guess or pre-fill real keys.
 
 create table if not exists public.form_rate_limits (
   key text primary key,
@@ -21,7 +22,7 @@ as $$
 declare
   new_count integer;
 begin
-  if p_key is null or length(p_key) > 200 or p_ttl_seconds is null
+  if p_key is null or p_key !~ '^[0-9a-f]{64}$' or p_ttl_seconds is null
      or p_ttl_seconds < 1 or p_ttl_seconds > 172800 then
     raise exception 'invalid rate limit input';
   end if;
