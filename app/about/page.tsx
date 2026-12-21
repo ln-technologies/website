@@ -4,7 +4,6 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import Footer from "@/components/Footer";
-import TechStack from "@/components/TechStack";
 import { TileTransition, type TileTransitionHandle } from "@/components/ui/tile-transition";
 import SpecialtySwitcher from "@/components/specialties/SpecialtySwitcher";
 import { SPECIALTIES, nextIndex, parseSpecialtyParam, planSwap } from "@/components/specialties/data";
@@ -132,16 +131,15 @@ function SpecialtiesPageInner() {
         <Suspense fallback={<div className="min-h-dvh" />}>
           <View key={at} onNext={(e) => void go(nextIndex(at), originOf(e))} />
         </Suspense>
-        <TechStack showHeader={false} compact />
       </main>
       <Footer mobileSlim />
       <TileTransition
         ref={tiles}
         tiles={12}
-        duration={420}
-        labelMs={700}
-        color="#ff6b1a"
-        className="[--label:#000]"
+        duration={220}
+        labelMs={380}
+        color="#120904"
+        className="[--label:#ff8a3d]"
       />
     </>
   );

@@ -7,7 +7,6 @@ import SpecialtyShell from "../SpecialtyShell";
 import { ChoiceGroup, TextField } from "../ui";
 import { SPECIALTIES } from "../data";
 import SitePreview from "./SitePreview";
-import { ADDONS } from "./addons";
 import { EFFECTS, PALETTES, SHAPES, type EffectId, type PaletteId, type ShapeId } from "./site";
 
 const LOOKS = (Object.keys(PALETTES) as PaletteId[]).map((id) => ({
@@ -83,36 +82,7 @@ export default function WebDevSpecialty({ onNext }: { onNext: (e: React.MouseEve
     </>
   );
 
-  const below = (
-    <div>
-      <h2 className="text-2xl font-light tracking-tight text-white sm:text-3xl">Already have a site?</h2>
-      <p className="page-copy mt-3 max-w-xl">Upgrades for sites already live, no rebuild needed.</p>
-      <ul className="mt-10 grid gap-x-12 lg:grid-cols-2">
-        {ADDONS.map((a) => {
-          const Icon = a.icon;
-          return (
-            <li key={a.name} className="flex items-center gap-4 border-b border-line py-4">
-              <Icon size={18} aria-hidden className="shrink-0 text-ember/80" />
-              <div className="min-w-0 flex-1">
-                <p className="text-[15px] text-white">{a.name}</p>
-                <p className="text-sm text-white/50">{a.tagline}</p>
-              </div>
-              <p className="shrink-0 text-right text-[15px] text-white tabular-nums">
-                {a.price}
-                <span className="block text-xs text-white/40">{a.period}</span>
-              </p>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="page-copy mt-8 max-w-2xl">
-        <span className="text-white">Pair 3, save 20%.</span> Add any three of the above to a project and the bundle
-        discount lands automatically. Ask about quarterly retainers for ongoing teams.
-      </p>
-    </div>
-  );
-
   return (
-    <SpecialtyShell specialty={SPECIALTIES[0]} onNext={onNext} controls={controls} preview={preview} below={below} />
+    <SpecialtyShell specialty={SPECIALTIES[0]} onNext={onNext} controls={controls} preview={preview} />
   );
 }

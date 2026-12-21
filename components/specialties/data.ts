@@ -9,7 +9,6 @@ export type Specialty = {
   /** Label used in the switcher on narrow screens. */
   short: string;
   sentence: string;
-  cta: string;
 };
 
 export const SPECIALTIES: readonly Specialty[] = [
@@ -19,7 +18,6 @@ export const SPECIALTIES: readonly Specialty[] = [
     short: "Web",
     sentence:
       "Sites that load fast and feel alive. Build a tiny one below and every choice updates live.",
-    cta: "Start a web project",
   },
   {
     id: "agentic",
@@ -27,7 +25,6 @@ export const SPECIALTIES: readonly Specialty[] = [
     short: "Agents",
     sentence:
       "AI agents that answer phones, book jobs and handle the busywork. Set one up for a business and listen to a test call.",
-    cta: "Plan an agent with us",
   },
   {
     id: "apps",
@@ -35,7 +32,6 @@ export const SPECIALTIES: readonly Specialty[] = [
     short: "Apps",
     sentence:
       "Phone apps for iPhone and Android. Pick a business, then tap through the app we'd ship.",
-    cta: "Start an app",
   },
   {
     id: "custom",
@@ -43,7 +39,6 @@ export const SPECIALTIES: readonly Specialty[] = [
     short: "Custom",
     sentence:
       "Scripts, privacy tools, bots: whatever the job needs. These ones run right here in your browser.",
-    cta: "Describe your tool",
   },
 ];
 

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { SPECIALTIES, nextIndex, type Specialty } from "./data";
 
@@ -43,13 +42,7 @@ export default function SpecialtyShell({
 
       {below && <div className="mt-24 border-t border-line pt-14">{below}</div>}
 
-      <div className="mt-20 flex flex-wrap items-end justify-between gap-8">
-        <Link
-          href="/contact"
-          className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-sm text-white transition-colors hover:border-ember hover:text-ember"
-        >
-          {specialty.cta}
-        </Link>
+      <div className="mt-20 flex justify-end">
         <button type="button" onClick={onNext} className="group text-right focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember">
           <span className="block text-[13px] text-white/45">Next</span>
           <span className="block text-2xl font-light tracking-tight text-white transition-colors group-hover:text-ember sm:text-3xl">
