@@ -263,7 +263,7 @@ export default function ContactForm() {
               {/* Submit row */}
               <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <p className="text-white/60 text-xs font-light tracking-wide">
-                  Sent via Web3Forms · reply within 24 hours
+                  We’ll reply within 24 hours
                 </p>
                 <button
                   type="submit"

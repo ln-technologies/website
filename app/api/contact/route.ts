@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prepareEmail } from "@/lib/form-delivery.server";
+import { Resend } from "resend";
 import { sanitizeUserText } from "@/lib/sanitize";
 
 export const runtime = "nodejs";
@@ -56,13 +56,35 @@ export async function POST(req: Request) {
     );
   }
 
-  return prepareEmail({
-    from_name: "LN Technologies Contact",
-    subject: `LN Technologies inquiry from ${name}`,
-    replyto: email,
-    name,
-    email,
-    budget,
-    notes: note || "(none)",
-  });
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    return NextResponse.json({ error: "Email delivery is unavailable." }, { status: 503 });
+  }
+
+  try {
+    const resend = new Resend(apiKey);
+    const { data, error } = await resend.emails.send({
+      from: "LN Technologies Contact <website@larpn.dev>",
+      to: "info@larpn.dev",
+      replyTo: email,
+      subject: `LN Technologies inquiry from ${name}`,
+      text: [
+        `Name: ${name}`,
+        `Email: ${email}`,
+        `Budget: ${budget}`,
+        "",
+        "Notes:",
+        note || "(none)",
+      ].join("\n"),
+    });
+
+    if (!error && data?.id) {
+      return NextResponse.json({ ok: true });
+    }
+    console.error("Contact email rejected by Resend", error?.name ?? "missing_message_id");
+  } catch {
+    console.error("Contact email request to Resend failed");
+  }
+
+  return NextResponse.json({ error: "Email delivery failed." }, { status: 502 });
 }
