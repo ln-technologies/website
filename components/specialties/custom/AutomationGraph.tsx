@@ -1,12 +1,11 @@
 "use client";
 
-import * as React from "react";
-import Link from "next/link";
+// The draggable social-cleanup flow chart. Moved from the old Personal tools
+// practice screen (components/PersonalToolsPractice.tsx) when /about was redesigned.
+
 import { motion, type PanInfo } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft,
-  ArrowUpRight,
   Camera,
   Heart,
   LogIn,
@@ -19,7 +18,6 @@ import {
   Video,
   type LucideIcon,
 } from "lucide-react";
-import { EditTool } from "./EditTool";
 
 // Interactive "Tool Studio" — the studio's flagship social-media hygiene
 // automation, rendered as a live tool graph.
@@ -190,34 +188,6 @@ const SOCIAL_PRESET: GraphPreset = {
     { from: "sa-scan", to: "sa-ghosts" },
   ],
 };
-
-const SCRAPER_CODE = `// scraper/social-media.ts
-import puppeteer from "puppeteer";
-
-export async function scrapePosts(
-  platform: string,
-  username: string,
-) {
-  const browser = await puppeteer.launch({ headless: true });
-  const page = await browser.newPage();
-
-  await page.goto(\`https://\${platform}.com/\${username}\`);
-  await page.waitForSelector("[data-post]");
-
-  const posts = await page.evaluate(() =>
-    [...document.querySelectorAll("[data-post]")].map((el) => ({
-      content: el.querySelector(".caption")?.textContent ?? "",
-      likes: parseInt(
-        el.querySelector(".likes")?.textContent ?? "0",
-      ),
-      timestamp: el.querySelector("time")?.dateTime ?? "",
-    })),
-  );
-
-  await browser.close();
-  return posts;
-}`;
-
 
 // ─── Graph canvas (social automation) ──────────────────────────────────────
 
@@ -393,197 +363,29 @@ function GraphCanvas({ preset }: { preset: GraphPreset }) {
   );
 }
 
-// ─── Main ──────────────────────────────────────────────────────────────────
-
-export default function PersonalToolsPractice({
-  onBack,
-}: {
-  onBack: () => void;
-}) {
+export default function AutomationGraph() {
   const preset = SOCIAL_PRESET;
-
-  const [typed, setTyped] = React.useState("");
-  const [toolState, setToolState] = React.useState<
-    "waiting" | "pending" | "completed"
-  >("waiting");
-
-  React.useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | null = null;
-    const startDelay = setTimeout(() => {
-      setToolState("pending");
-      let i = 0;
-      interval = setInterval(() => {
-        i++;
-        setTyped(SCRAPER_CODE.slice(0, i));
-        if (i >= SCRAPER_CODE.length) {
-          clearInterval(interval!);
-          setToolState("completed");
-        }
-      }, 18);
-    }, 600);
-    return () => {
-      clearTimeout(startDelay);
-      if (interval) clearInterval(interval);
-    };
-  }, []);
-
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-      className="relative"
-    >
-      {/* Back button */}
-      <motion.button
-        onClick={onBack}
-        initial={{ opacity: 0, x: -12 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 0.05, duration: 0.4 }}
-        className="flex items-center gap-2.5 text-white/30 hover:text-white transition-colors text-[11px] tracking-[0.25em] uppercase mb-14 group"
-      >
-        <ArrowLeft
-          size={13}
-          className="group-hover:-translate-x-1 transition-transform duration-300"
-        />
-        The Studio
-      </motion.button>
-
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="mb-10"
-      >
-        <p className="text-ember text-[10px] tracking-[0.35em] uppercase mb-5 font-medium">
-          04 — Practice
-        </p>
-        <h1 className="text-white text-4xl sm:text-6xl font-light tracking-tight mb-6 leading-[1.05]">
-          One button.
-          <br />
-          <span className="text-white/35 italic">Clean account.</span>
-        </h1>
-        <p className="text-white/45 text-base font-light max-w-2xl leading-relaxed">
-          Across Instagram, Discord, and TikTok — wipe every DM, un-like a
-          year of videos, un-repost reels you regret, and see exactly who
-          stopped following back. Without scrolling for hours.
-        </p>
-      </motion.div>
-
-      {/* Tagline */}
-      <motion.p
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, delay: 0.15 }}
-        className="text-white/45 text-sm font-light mb-4 max-w-2xl leading-relaxed"
-      >
-        {preset.tagline}
-      </motion.p>
-
-      {/* Canvas */}
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.28, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="relative rounded-2xl border border-white/[0.08] bg-gradient-to-b from-white/[0.018] to-transparent backdrop-blur-sm overflow-hidden"
-      >
-        {/* Status header */}
-        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/[0.06]">
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inset-0 rounded-full bg-ember/80" />
-              <motion.span
-                aria-hidden
-                animate={{
-                  scale: [1, 2.4, 2.4],
-                  opacity: [0.6, 0, 0],
-                }}
-                transition={{
-                  duration: 1.8,
-                  repeat: Infinity,
-                  ease: "easeOut",
-                }}
-                className="absolute inset-0 rounded-full bg-ember"
-              />
-            </span>
-            <span className="text-ember text-[10px] tracking-[0.3em] uppercase">
-              Live
-            </span>
-          </div>
-          <p className="text-white/30 text-[10px] tracking-[0.25em] uppercase">
-            Drag to rearrange
-          </p>
+    <div>
+      <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3">
+        <div className="flex items-center gap-2">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inset-0 rounded-full bg-ember/80" />
+            <motion.span
+              aria-hidden
+              animate={{ scale: [1, 2.4, 2.4], opacity: [0.6, 0, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
+              className="absolute inset-0 rounded-full bg-ember"
+            />
+          </span>
+          <span className="text-[13px] text-white/70">{preset.label}</span>
         </div>
+        <p className="text-[12px] text-white/40">Drag the boxes to rearrange</p>
+      </div>
 
-        <GraphCanvas preset={preset} />
+      <GraphCanvas preset={preset} />
 
-        {/* Footer status */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-white/[0.06]">
-          <p className="text-white/40 text-[11px] font-light">
-            <span className="text-ember mr-1">▸</span>
-            {preset.stat}
-          </p>
-          <p className="text-white/25 text-[10px] tracking-[0.25em] uppercase">
-            Custom built · Ships in days
-          </p>
-        </div>
-      </motion.div>
-
-      {/* CTA */}
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5, duration: 0.5 }}
-        className="mt-12 flex flex-col items-center gap-5"
-      >
-        <p className="text-white/40 text-sm font-light text-center max-w-md leading-relaxed">
-          Whatever &quot;just one button&quot; thing you&apos;ve wanted —
-          tell me. I build the rest.
-        </p>
-        <Link
-          href="/contact"
-          className="group inline-flex items-center gap-2 px-7 py-3.5 bg-white text-black rounded-full text-sm font-medium hover:bg-ember hover:text-white transition-all"
-        >
-          Pitch me your tool
-          <ArrowUpRight
-            size={15}
-            className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-          />
-        </Link>
-      </motion.div>
-
-      {/* ── Web Scraper Tool ─────────────────────────────────── */}
-      <motion.div
-        initial={{ opacity: 0, y: 28 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-24"
-      >
-        {/* Section header */}
-        <p className="text-ember text-[10px] tracking-[0.35em] uppercase mb-5 font-medium">
-          02 — Tool
-        </p>
-        <h2 className="text-white text-4xl sm:text-5xl font-light tracking-tight mb-4 leading-[1.05]">
-          Scrape any feed.
-          <br />
-          <span className="text-white/35 italic">Any platform, any data.</span>
-        </h2>
-        <p className="text-white/45 text-base font-light max-w-2xl leading-relaxed mb-10">
-          Point it at an Instagram profile, TikTok page, or Twitter feed — it returns
-          a clean structured dataset ready to pipe into a dashboard, spreadsheet, or
-          downstream automation.
-        </p>
-
-        {/* EditTool */}
-        <EditTool
-          state={toolState}
-          variant="write"
-          filePath="scraper/social-media.ts"
-          newContent={typed}
-        />
-      </motion.div>
-    </motion.div>
+      <p className="border-t border-white/[0.06] px-4 py-3 text-[12px] text-white/45">{preset.tagline}</p>
+    </div>
   );
 }
