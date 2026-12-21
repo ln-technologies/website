@@ -41,3 +41,8 @@ test("the browser never calls a third-party email service", async () => {
   await submitForm("/api/contact", {});
   assert.ok(urls.every((u) => u.startsWith("/api/")));
 });
+
+test("F2: SubmitError carries the server's error text", async () => {
+  stubFetch(400, { error: "A valid email is required." });
+  await assert.rejects(submitForm("/api/contact", {}), (err) => err.status === 400 && err.serverError === "A valid email is required.");
+});

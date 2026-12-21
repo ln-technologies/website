@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Check, Heart, Plus, Search, Send } from "lucide-react";
 import Footer from "@/components/Footer";
 import { submitForm, SubmitError } from "@/lib/submit-form";
+import { formErrorMessage } from "@/lib/form-messages";
 import { cn } from "@/lib/utils";
 import type { PublicFaq } from "@/lib/faqs";
 
@@ -156,8 +157,8 @@ export default function CommunityFaqsPage() {
       });
       setDone(result);
     } catch (err) {
-      if (err instanceof SubmitError && err.status === 429) {
-        setSubmitError("You’ve sent a few messages already. Please try again later, or email info@larpn.dev.");
+      if (err instanceof SubmitError && (err.status === 429 || err.serverError === "busy")) {
+        setSubmitError(formErrorMessage(err, ""));
         return;
       }
       if (!byEmail) setOfferEmail(true);

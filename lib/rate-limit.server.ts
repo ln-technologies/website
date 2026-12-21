@@ -15,11 +15,11 @@ export function getCounter(secret: string): Counter {
   return keyedCounter(secret, withFallback(async (key, ttlSec) => {
     const { data, error } = await sb
       .rpc("hit_rate_limit", { p_key: key, p_ttl_seconds: ttlSec })
-      .abortSignal(AbortSignal.timeout(4000));
+      .abortSignal(AbortSignal.timeout(1500));
     if (error) throw new Error(error.message);
     if (typeof data !== "number") throw new Error("bad response");
     return data;
-  }, fallback));
+  }, fallback, undefined, { cooldownMs: 60_000 }));
 }
 
 // Vercel sets x-real-ip / x-forwarded-for itself and overwrites client values.

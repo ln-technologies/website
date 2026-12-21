@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseServer, type FaqQuestion } from "@/lib/supabase.server";
 import { sanitizeUserText } from "@/lib/sanitize";
 import { isAllowedOrigin } from "@/lib/contact-validate";
-import { checkLimits, hashId } from "@/lib/rate-limit";
+import { checkLimits, hashId, limitResponse } from "@/lib/rate-limit";
 import { clientIp, getCounter, rateLimitSecret } from "@/lib/rate-limit.server";
 import { emailConfigured, sendFaqForReview } from "@/lib/email/send.server";
 import type { PublicFaq } from "@/lib/faqs";
@@ -115,9 +115,10 @@ async function emailForReview(req: Request, question: string, submittedBy: strin
   }
   const limit = await checkLimits({ ip: hashId(secret, clientIp(req)) }, getCounter(secret), Date.now());
   if (!limit.ok) {
+    const { status, error } = limitResponse(limit);
     return NextResponse.json(
-      { error: "rate_limited" },
-      { status: 429, headers: { ...noStore, "Retry-After": String(limit.retryAfterSec) } },
+      { error },
+      { status, headers: { ...noStore, "Retry-After": String(limit.retryAfterSec) } },
     );
   }
   const outcome = await sendFaqForReview({ question, submittedBy });

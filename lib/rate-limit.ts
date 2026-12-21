@@ -59,16 +59,23 @@ export function memoryCounter(now: () => number = Date.now): Counter {
   };
 }
 
-/** Tries `primary`; if it throws, warns and counts with `backup` instead. */
+/** Tries `primary`; if it throws, warns and counts with `backup` instead.
+ *  After a failure, skips `primary` for `cooldownMs` so one slow store
+ *  doesn't add a timeout to every check in a request. */
 export function withFallback(
   primary: Counter,
   backup: Counter,
   warn: (msg: string) => void = (m) => console.warn(m),
+  opts: { cooldownMs?: number; now?: () => number } = {},
 ): Counter {
+  const { cooldownMs = 0, now = Date.now } = opts;
+  let skipUntil = 0;
   return async (key, ttlSec) => {
+    if (now() < skipUntil) return backup(key, ttlSec);
     try {
       return await primary(key, ttlSec);
     } catch (err) {
+      skipUntil = now() + cooldownMs;
       warn(`rate-limit: using memory fallback (${err instanceof Error ? err.message : "unknown error"})`);
       return backup(key, ttlSec);
     }
@@ -84,4 +91,10 @@ export function keyedCounter(secret: string, inner: Counter): Counter {
 /** Keyed one-way hash, so IPs and email addresses are never stored as-is. */
 export function hashId(secret: string, value: string): string {
   return createHmac("sha256", secret).update(value.trim().toLowerCase()).digest("hex");
+}
+
+/** What the API answers when a limit trips. The site-wide cap is not the
+ *  visitor's fault, so it reads as "busy", not "you sent too many". */
+export function limitResponse(limit: Exclude<LimitResult, { ok: true }>): { status: 429 | 503; error: "rate_limited" | "busy" } {
+  return limit.reason === "site" ? { status: 503, error: "busy" } : { status: 429, error: "rate_limited" };
 }

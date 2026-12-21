@@ -45,3 +45,15 @@ export function isAllowedOrigin(origin: string | null, requestUrl: string): bool
   if (!origin || !URL.canParse(origin) || !URL.canParse(requestUrl)) return false;
   return new URL(origin).host === new URL(requestUrl).host;
 }
+
+// One key per real inbox, for the per-address limit only (we still send to the
+// address as typed): drop "+tag", and for Gmail drop dots and fold googlemail.
+export function mailboxKey(email: string): string {
+  const clean = email.trim().toLowerCase();
+  const at = clean.lastIndexOf("@");
+  let local = clean.slice(0, at).split("+")[0];
+  let domain = clean.slice(at + 1);
+  if (domain === "googlemail.com") domain = "gmail.com";
+  if (domain === "gmail.com") local = local.replace(/\./g, "");
+  return `${local}@${domain}`;
+}

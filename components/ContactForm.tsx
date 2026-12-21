@@ -4,7 +4,8 @@ import { FormEvent, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Check, ChevronDown, Plus, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { submitForm, SubmitError } from "@/lib/submit-form";
+import { submitForm } from "@/lib/submit-form";
+import { formErrorMessage } from "@/lib/form-messages";
 import { sanitizeUserText } from "@/lib/sanitize";
 import { BUDGETS } from "@/lib/contact-options";
 
@@ -109,9 +110,7 @@ export default function ContactForm() {
       });
       setSent(true);
     } catch (err) {
-      setError(err instanceof SubmitError && err.status === 429
-        ? "You’ve sent a few messages already. Please try again later, or email info@larpn.dev."
-        : "We couldn’t confirm delivery. Your message is still here.");
+      setError(formErrorMessage(err, "We couldn’t confirm delivery. Your message is still here."));
     } finally {
       setSubmitting(false);
     }

@@ -83,3 +83,13 @@ test("ordinary addresses still pass", () => {
     assert.equal(validateContact({ ...good, email }).ok, true, email);
   }
 });
+
+test("F1: mailboxKey folds aliases of one inbox together", async () => {
+  const { mailboxKey } = await import("../lib/contact-validate.ts");
+  const k = mailboxKey("victim@gmail.com");
+  for (const a of ["Victim+1@gmail.com", "victim+2@gmail.com", "v.ictim@gmail.com", "vic.tim+x@googlemail.com", " VICTIM@GMAIL.COM "]) {
+    assert.equal(mailboxKey(a), k, a);
+  }
+  assert.equal(mailboxKey("First.Last+x@Example.com"), "first.last@example.com");
+  assert.notEqual(mailboxKey("a@example.com"), mailboxKey("b@example.com"));
+});

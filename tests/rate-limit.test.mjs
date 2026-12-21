@@ -108,3 +108,24 @@ test("keyedCounter hides every counter name behind the secret", async () => {
   assert.equal(seen[0][1], 86400);
   assert.equal(seen[0][0], hashId("s", "siteday:all:20808"));
 });
+
+test("F2: limitResponse — visitor and recipient are 429, the site cap is 503 busy", async () => {
+  const { limitResponse } = await import("../lib/rate-limit.ts");
+  assert.deepEqual(limitResponse({ ok: false, reason: "visitor", retryAfterSec: 5 }), { status: 429, error: "rate_limited" });
+  assert.deepEqual(limitResponse({ ok: false, reason: "recipient", retryAfterSec: 5 }), { status: 429, error: "rate_limited" });
+  assert.deepEqual(limitResponse({ ok: false, reason: "site", retryAfterSec: 5 }), { status: 503, error: "busy" });
+});
+
+test("F4: withFallback skips the main store for a cooldown after a failure", async () => {
+  const { withFallback } = await import("../lib/rate-limit.ts");
+  let now = 0;
+  let calls = 0;
+  const slow = async () => { calls++; throw new Error("timeout"); };
+  const c = withFallback(slow, memoryCounter(() => now), () => {}, { cooldownMs: 60_000, now: () => now });
+  assert.equal(await c("k", 600), 1);
+  assert.equal(await c("k", 600), 2);
+  assert.equal(calls, 1);
+  now = 61_000;
+  await c("k", 600);
+  assert.equal(calls, 2);
+});

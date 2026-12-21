@@ -3,10 +3,13 @@ type SubmissionResult = "accepted" | "emailed";
 /** Thrown when the site's API refuses or fails a submission; `status` is the HTTP code. */
 export class SubmitError extends Error {
   readonly status: number;
-  constructor(status: number) {
+  /** The API's `error` field, e.g. "busy" or a validation sentence. */
+  readonly serverError?: string;
+  constructor(status: number, serverError?: string) {
     super(`Submission failed (${status})`);
     this.name = "SubmitError";
     this.status = status;
+    this.serverError = serverError;
   }
 }
 
@@ -22,6 +25,8 @@ export async function submitForm(
     signal: AbortSignal.timeout(20000),
   });
   const result = await response.json().catch(() => null);
-  if (!response.ok || result?.ok !== true) throw new SubmitError(response.status);
+  if (!response.ok || result?.ok !== true) {
+    throw new SubmitError(response.status, typeof result?.error === "string" ? result.error : undefined);
+  }
   return result.emailed === true ? "emailed" : "accepted";
 }
